@@ -107,6 +107,9 @@ function Departments({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
 
 function CohortNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const active = useActive();
+  const { db, user } = useStore();
+  // Phase 30: university and incubator staff get the institution view.
+  const staff = user.role === "admin" || db.institution_members.some((m) => m.user_id === user.id);
   return (
     <div className="flex flex-col gap-0.5">
       <div className={groupLabel}>Cohort</div>
@@ -118,6 +121,19 @@ function CohortNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
       >
         All missions
       </Link>
+      {staff && (
+        <Link
+          to="/institution"
+          onClick={onNavigate}
+          aria-current={active("/institution") ? "page" : undefined}
+          className={cn(
+            itemBase,
+            active("/institution") ? `${itemActive} font-medium` : "hover:bg-soft",
+          )}
+        >
+          Institution
+        </Link>
+      )}
     </div>
   );
 }
