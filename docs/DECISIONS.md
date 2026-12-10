@@ -433,3 +433,9 @@ Decisions taken while writing `docs/CREW-PHASES.md` from `docs/CREW.md`. Approve
 
 ## D114. "Waiting for you" on the roster counts approvals
 - **Chosen:** Sol's line counts the pending approvals from the crew's runs, the same unit as each card's "Waiting for you · 3", not the number of agents waiting.
+
+## D126. The studio allowance is ring-fenced, spent first by studio work and never rolls over (Phase S1)
+- **Owner's decisions (10 Dec 2026):** Starter 300, Founder 1,000 and Growth 3,000 studio credits a month; paid plans only; unused allowance expires at the end of the month.
+- **Chosen:** a `studio` credit bucket. A Stripe plan payment grants the plan's `billing_products.studio_credits` as a studio lot alongside the plan credits, expiring with them (idempotency key `…:studio`). `job_types.studio` marks studio work (social posts, campaign plans and assets, images and video; the Studio assistant's jobs later). `private.debit` takes a studio run's holds and usage from studio lots first, then the usual order; `private.company_lots` leaves studio lots out, so nothing else can spend them; `reserve_credits` counts the allowance only for studio runs. Release, settle, refund and expiry work per lot as before, so every lot gets back exactly what it gave.
+- **Balances:** the general balance (`credit_summary.balance`, `company_credit_balance.balance`, the fuel gauge) leaves out rows on studio lots; the allowance shows as its own figure (`studio`, `studio_granted`, `studio_balance`). The ledger is still insert-only and each figure is still a sum of rows. The runner counts the allowance as available only for studio jobs.
+- **Change it:** amounts in `billing_products.studio_credits` (and `STUDIO_ALLOWANCE` for the demo); which work counts in `job_types.studio` (and `STUDIO_KINDS`).
