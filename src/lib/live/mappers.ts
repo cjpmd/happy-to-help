@@ -166,6 +166,9 @@ export function mapLedger(l: Row<"credit_ledger">): T.LedgerEntry {
     run_id: l.run_id,
     note: l.note,
     created_at: l.created_at,
+    bucket: l.bucket,
+    lot_id: l.lot_id,
+    expires_at: l.expires_at,
   };
 }
 

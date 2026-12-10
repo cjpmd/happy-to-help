@@ -1028,6 +1028,7 @@ export type Database = {
           price_gbp: number;
           product: string;
           stripe_price_id: string | null;
+          studio_credits: number;
         };
         ComputedFields: never;
         Insert: {
@@ -1039,6 +1040,7 @@ export type Database = {
           price_gbp: number;
           product: string;
           stripe_price_id?: string | null;
+          studio_credits?: number;
         };
         Update: {
           active?: boolean;
@@ -1049,6 +1051,7 @@ export type Database = {
           price_gbp?: number;
           product?: string;
           stripe_price_id?: string | null;
+          studio_credits?: number;
         };
         Relationships: [];
       };
@@ -3596,6 +3599,7 @@ export type Database = {
           job_type: string;
           label: string;
           pillar: Database["public"]["Enums"]["pillar"];
+          studio: boolean;
           tier: string;
           updated_at: string;
         };
@@ -3608,6 +3612,7 @@ export type Database = {
           job_type: string;
           label: string;
           pillar: Database["public"]["Enums"]["pillar"];
+          studio?: boolean;
           tier: string;
           updated_at?: string;
         };
@@ -3619,6 +3624,7 @@ export type Database = {
           job_type?: string;
           label?: string;
           pillar?: Database["public"]["Enums"]["pillar"];
+          studio?: boolean;
           tier?: string;
           updated_at?: string;
         };
@@ -5177,6 +5183,7 @@ export type Database = {
           company_id: string;
           held: number | null;
           plan_balance: number | null;
+          studio_balance: number | null;
           topup_balance: number | null;
         };
         ComputedFields: never;
@@ -5750,7 +5757,7 @@ export type Database = {
       company_plan: "starter" | "founder" | "growth";
       compliance_status: "done" | "in_progress" | "upcoming" | "overdue";
       contact_kind: "customer" | "lead";
-      credit_bucket: "plan" | "cohort" | "topup";
+      credit_bucket: "plan" | "cohort" | "topup" | "studio";
       crew_pillar: "hq" | "build" | "grow" | "customers" | "run" | "legal" | "raise" | "meta";
       customer_type: "B2B" | "B2C";
       email_direction: "received" | "sent" | "draft";
@@ -5910,7 +5917,7 @@ export const Constants = {
       company_plan: ["starter", "founder", "growth"],
       compliance_status: ["done", "in_progress", "upcoming", "overdue"],
       contact_kind: ["customer", "lead"],
-      credit_bucket: ["plan", "cohort", "topup"],
+      credit_bucket: ["plan", "cohort", "topup", "studio"],
       crew_pillar: ["hq", "build", "grow", "customers", "run", "legal", "raise", "meta"],
       customer_type: ["B2B", "B2C"],
       email_direction: ["received", "sent", "draft"],

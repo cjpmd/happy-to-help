@@ -256,6 +256,11 @@ export interface LedgerEntry {
   run_id: string | null;
   note: string;
   created_at: string;
+  /** Grants and top-ups: which bucket the lot is in (studio is the ring-fenced allowance). */
+  bucket?: "plan" | "cohort" | "topup" | "studio" | null;
+  /** Other rows: the lot they draw from or give back to. */
+  lot_id?: string | null;
+  expires_at?: string | null;
 }
 export interface ChatMessage {
   id: string;

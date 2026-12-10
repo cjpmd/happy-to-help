@@ -5,7 +5,14 @@ import * as seed from "./seed";
 import type * as T from "./types";
 import { approvalText } from "./types";
 import { sendChatMessage, simulateWork } from "./agentClient";
-import { creditBalance, actionQuote, ACTION_COSTS, autoModeCost } from "./credits";
+import {
+  creditBalance,
+  actionQuote,
+  ACTION_COSTS,
+  autoModeCost,
+  STUDIO_KINDS,
+  studioAllowance,
+} from "./credits";
 import {
   workspaceSeed,
   defaultPreferences,
@@ -482,25 +489,36 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
 
   const work: Ctx["work"] = useCallback(
     async (cid, title, cost, kind = "task", target) => {
-      if (solTyping || !actionQuote(creditBalance(db.credit_ledger, cid), cost).affordable)
+      // Studio work spends the studio allowance first (D126).
+      const studio = STUDIO_KINDS.has(kind)
+        ? studioAllowance(db.credit_ledger, cid, new Date(0))
+        : { remaining: 0, granted: 0, lotId: null };
+      const fromStudio = Math.min(Math.max(0, studio.remaining), cost);
+      if (
+        solTyping ||
+        !actionQuote(creditBalance(db.credit_ledger, cid) + fromStudio, cost).affordable
+      )
         return false;
       if (kind === "auto") autoModeCost(cost / ACTION_COSTS.autoHour);
       const runId = uid("r");
       const assetId = target ?? uid("asset");
       setSolTyping(true);
+      const usage = (amount: number, lot: string | null) => ({
+        id: uid("l"),
+        company_id: cid,
+        entry_type: "usage" as const,
+        amount: -amount,
+        run_id: runId,
+        note: title,
+        created_at: iso(),
+        lot_id: lot,
+      });
       setDb((d) => ({
         ...d,
         credit_ledger: [
           ...d.credit_ledger,
-          {
-            id: uid("l"),
-            company_id: cid,
-            entry_type: "usage",
-            amount: -cost,
-            run_id: runId,
-            note: title,
-            created_at: iso(),
-          },
+          ...(fromStudio > 0 ? [usage(fromStudio, studio.lotId)] : []),
+          ...(cost - fromStudio > 0 ? [usage(cost - fromStudio, null)] : []),
         ],
         agent_runs: [
           {
