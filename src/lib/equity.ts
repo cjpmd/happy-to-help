@@ -51,6 +51,9 @@ export interface EquityEvent {
   reverses_event_id: string | null;
   status: "draft" | "recorded";
   compliance_item_id: string | null;
+  /** Phase 26: the option grant an exercise came from, or the instrument a conversion did. */
+  option_grant_id: string | null;
+  instrument_id: string | null;
   recorded_at: string | null;
   created_at: string;
 }
@@ -653,6 +656,8 @@ export function demoAddDraft(
     reverses_event_id: null,
     status: "draft",
     compliance_item_id: null,
+    option_grant_id: null,
+    instrument_id: null,
     recorded_at: null,
     created_at: ctx.now.toISOString(),
   };
@@ -756,6 +761,8 @@ export function demoReverseEvent(t: EquityTables, id: string, reason: string, ct
     reverses_event_id: e.id,
     status: "recorded",
     compliance_item_id: null,
+    option_grant_id: null,
+    instrument_id: null,
     recorded_at: at,
     created_at: at,
   };
@@ -912,6 +919,8 @@ export function demoEquity(now: Date): Omit<EquityTables, "compliance_items"> & 
     reverses_event_id: null,
     status: "recorded",
     compliance_item_id: null,
+    option_grant_id: null,
+    instrument_id: null,
     recorded_at: at(ago),
     created_at: at(ago),
     ...extra,

@@ -2752,9 +2752,11 @@ export type Database = {
           effective_date: string;
           from_stakeholder_id: string | null;
           id: string;
+          instrument_id: string | null;
           kind: string;
           note: string;
           on_incorporation: boolean;
+          option_grant_id: string | null;
           price_per_share_pence: number | null;
           quantity: number;
           recorded_at: string | null;
@@ -2774,9 +2776,11 @@ export type Database = {
           effective_date: string;
           from_stakeholder_id?: string | null;
           id?: string;
+          instrument_id?: string | null;
           kind: string;
           note?: string;
           on_incorporation?: boolean;
+          option_grant_id?: string | null;
           price_per_share_pence?: number | null;
           quantity: number;
           recorded_at?: string | null;
@@ -2795,9 +2799,11 @@ export type Database = {
           effective_date?: string;
           from_stakeholder_id?: string | null;
           id?: string;
+          instrument_id?: string | null;
           kind?: string;
           note?: string;
           on_incorporation?: boolean;
+          option_grant_id?: string | null;
           price_per_share_pence?: number | null;
           quantity?: number;
           recorded_at?: string | null;
@@ -2835,6 +2841,20 @@ export type Database = {
             columns: ["from_stakeholder_id"];
             isOneToOne: false;
             referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_instrument_id_fkey";
+            columns: ["instrument_id"];
+            isOneToOne: false;
+            referencedRelation: "instruments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_option_grant_id_fkey";
+            columns: ["option_grant_id"];
+            isOneToOne: false;
+            referencedRelation: "option_grants";
             referencedColumns: ["id"];
           },
           {
@@ -3596,6 +3616,96 @@ export type Database = {
           },
         ];
       };
+      instruments: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          discount_pct: number;
+          holder_id: string;
+          id: string;
+          interest_pct: number;
+          issue_date: string;
+          kind: string;
+          longstop_date: string | null;
+          note: string;
+          principal_pence: number;
+          share_class_id: string | null;
+          status: string;
+          valuation_cap_pence: number | null;
+          warrant_price_pence: number | null;
+          warrant_shares: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_pct?: number;
+          holder_id: string;
+          id?: string;
+          interest_pct?: number;
+          issue_date: string;
+          kind: string;
+          longstop_date?: string | null;
+          note?: string;
+          principal_pence?: number;
+          share_class_id?: string | null;
+          status?: string;
+          valuation_cap_pence?: number | null;
+          warrant_price_pence?: number | null;
+          warrant_shares?: number | null;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          discount_pct?: number;
+          holder_id?: string;
+          id?: string;
+          interest_pct?: number;
+          issue_date?: string;
+          kind?: string;
+          longstop_date?: string | null;
+          note?: string;
+          principal_pence?: number;
+          share_class_id?: string | null;
+          status?: string;
+          valuation_cap_pence?: number | null;
+          warrant_price_pence?: number | null;
+          warrant_shares?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "instruments_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instruments_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instruments_holder_id_fkey";
+            columns: ["holder_id"];
+            isOneToOne: false;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instruments_share_class_id_fkey";
+            columns: ["share_class_id"];
+            isOneToOne: false;
+            referencedRelation: "share_classes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       integration_secrets: {
         Row: {
           company_id: string;
@@ -4144,6 +4254,168 @@ export type Database = {
           },
         ];
       };
+      option_grants: {
+        Row: {
+          acceleration: string;
+          cliff_months: number;
+          company_id: string;
+          compliance_item_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          exercise_price_pence: number;
+          grant_date: string;
+          hmrc_notified_on: string | null;
+          holder_id: string;
+          id: string;
+          lapse_reason: string;
+          lapsed_on: string | null;
+          lapsed_quantity: number;
+          note: string;
+          quantity: number;
+          scheme_id: string;
+          total_months: number;
+          vest_every_months: number;
+          vesting_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acceleration?: string;
+          cliff_months?: number;
+          company_id: string;
+          compliance_item_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          exercise_price_pence: number;
+          grant_date: string;
+          hmrc_notified_on?: string | null;
+          holder_id: string;
+          id?: string;
+          lapse_reason?: string;
+          lapsed_on?: string | null;
+          lapsed_quantity?: number;
+          note?: string;
+          quantity: number;
+          scheme_id: string;
+          total_months?: number;
+          vest_every_months?: number;
+          vesting_start: string;
+        };
+        Update: {
+          acceleration?: string;
+          cliff_months?: number;
+          company_id?: string;
+          compliance_item_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          exercise_price_pence?: number;
+          grant_date?: string;
+          hmrc_notified_on?: string | null;
+          holder_id?: string;
+          id?: string;
+          lapse_reason?: string;
+          lapsed_on?: string | null;
+          lapsed_quantity?: number;
+          note?: string;
+          quantity?: number;
+          scheme_id?: string;
+          total_months?: number;
+          vest_every_months?: number;
+          vesting_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "option_grants_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_grants_compliance_item_id_fkey";
+            columns: ["compliance_item_id"];
+            isOneToOne: false;
+            referencedRelation: "compliance_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_grants_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_grants_holder_id_fkey";
+            columns: ["holder_id"];
+            isOneToOne: false;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_grants_scheme_id_fkey";
+            columns: ["scheme_id"];
+            isOneToOne: false;
+            referencedRelation: "option_schemes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      option_schemes: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          pool_size: number;
+          share_class_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+          pool_size: number;
+          share_class_id: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+          pool_size?: number;
+          share_class_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "option_schemes_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_schemes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "option_schemes_share_class_id_fkey";
+            columns: ["share_class_id"];
+            isOneToOne: false;
+            referencedRelation: "share_classes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       phone_numbers: {
         Row: {
           company_id: string;
@@ -4335,6 +4607,49 @@ export type Database = {
           {
             foreignKeyName: "response_settings_policy_reviewed_by_fkey";
             columns: ["policy_reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      round_scenarios: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          inputs: NonNullable<Json>;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          inputs: NonNullable<Json>;
+          name: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          inputs?: NonNullable<Json>;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "round_scenarios_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "round_scenarios_created_by_fkey";
+            columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -5505,6 +5820,24 @@ export type Database = {
         };
         Returns: string;
       };
+      add_instrument: {
+        Args: {
+          p_class?: string | null;
+          p_company: string;
+          p_discount_pct?: number;
+          p_holder: string;
+          p_interest_pct?: number;
+          p_issue_date: string;
+          p_kind: string;
+          p_longstop_date?: string | null;
+          p_note?: string;
+          p_principal_pence: number;
+          p_valuation_cap_pence?: number | null;
+          p_warrant_price_pence?: number | null;
+          p_warrant_shares?: number | null;
+        };
+        Returns: string;
+      };
       add_mock_phone_number: { Args: { p_company: string }; Returns: string };
       adopt_voice_profile: {
         Args: { p_approved_by: string; p_profile: string };
@@ -5619,6 +5952,10 @@ export type Database = {
       };
       complete_task: { Args: { p_task: string }; Returns: undefined };
       connect_mock_calendar: { Args: { p_company: string }; Returns: string };
+      convert_instrument: {
+        Args: { p_class: string | null; p_date: string; p_instrument: string; p_quantity: number };
+        Returns: string;
+      };
       cost_reconciliation: {
         Args: { p_from: string; p_to: string };
         Returns: {
@@ -5630,6 +5967,16 @@ export type Database = {
           model: string;
           runs: number;
         }[];
+      };
+      create_option_scheme: {
+        Args: {
+          p_class: string;
+          p_company: string;
+          p_kind: string;
+          p_name: string;
+          p_pool_size: number;
+        };
+        Returns: string;
       };
       create_share_class: {
         Args: {
@@ -5741,12 +6088,14 @@ export type Database = {
       };
       delete_bot: { Args: { p_bot: string }; Returns: undefined };
       delete_equity_draft: { Args: { p_event: string }; Returns: undefined };
+      delete_round_scenario: { Args: { p_scenario: string }; Returns: undefined };
       disconnect_calendar: { Args: { p_connection: string }; Returns: undefined };
       draft_outreach: {
         Args: { p_body: string; p_company: string; p_subject: string; p_to: string };
         Returns: string;
       };
       edit_approval: { Args: { p_approval: string; p_changes: Json }; Returns: Json };
+      end_instrument: { Args: { p_instrument: string; p_status: string }; Returns: undefined };
       enqueue_job: {
         Args: {
           p_company: string;
@@ -5755,6 +6104,10 @@ export type Database = {
           p_payload?: Json;
           p_task?: string;
         };
+        Returns: string;
+      };
+      exercise_options: {
+        Args: { p_date: string; p_grant: string; p_quantity: number };
         Returns: string;
       };
       expire_credits: { Args: { p_at?: string }; Returns: number };
@@ -5782,6 +6135,22 @@ export type Database = {
         };
         Returns: string;
       };
+      grant_options: {
+        Args: {
+          p_acceleration?: string;
+          p_cliff_months?: number;
+          p_exercise_price_pence: number;
+          p_grant_date: string;
+          p_holder: string;
+          p_note?: string;
+          p_quantity: number;
+          p_scheme: string;
+          p_total_months?: number;
+          p_vest_every_months?: number;
+          p_vesting_start?: string | null;
+        };
+        Returns: string;
+      };
       heartbeat_agent_job: { Args: { p_job: string; p_worker: string }; Returns: boolean };
       import_cap_table: { Args: { p_company: string; p_rows: Json }; Returns: number };
       import_contacts: { Args: { p_company: string; p_rows: Json }; Returns: number };
@@ -5790,6 +6159,10 @@ export type Database = {
         Returns: Json;
       };
       join_cohort: { Args: { p_code: string; p_company: string }; Returns: string };
+      lapse_options: {
+        Args: { p_date: string; p_grant: string; p_quantity: number; p_reason: string };
+        Returns: undefined;
+      };
       minutes_estimate: { Args: { p_duration_seconds: number; p_source: string }; Returns: number };
       minutes_left_today: { Args: { p_company: string }; Returns: number };
       pause_ad: { Args: { p_ad: string }; Returns: undefined };
@@ -5879,6 +6252,7 @@ export type Database = {
         Args: { p_amount: number; p_company: string; p_note?: string; p_run: string };
         Returns: number;
       };
+      resize_option_pool: { Args: { p_pool_size: number; p_scheme: string }; Returns: undefined };
       reverse_equity_event: { Args: { p_event: string; p_reason: string }; Returns: string };
       save_extraction: {
         Args: { p_capture: string; p_items: Json; p_run: string };
@@ -5886,6 +6260,10 @@ export type Database = {
       };
       save_form: { Args: { p_form: string; p_patch: Json }; Returns: undefined };
       save_hub_page: { Args: { p_company: string; p_patch: Json }; Returns: undefined };
+      save_round_scenario: {
+        Args: { p_company: string; p_inputs: Json; p_name: string };
+        Returns: string;
+      };
       save_stakeholder: {
         Args: {
           p_company: string;
