@@ -27,7 +27,7 @@ as $$
     -- Platform errors: admins only.
     when p_table = 'error_events' then p_person = 'admin'
     -- The cap table: founders only (D116).
-    when p_table in ('share_classes', 'stakeholders', 'equity_events', 'option_schemes', 'option_grants', 'instruments', 'round_scenarios', 'company_tax_relief') then
+    when p_table in ('share_classes', 'stakeholders', 'equity_events', 'option_schemes', 'option_grants', 'instruments', 'round_scenarios', 'company_tax_relief', 'spinout_terms', 'spinout_consents', 'institution_sharing') then
       case p_company
         when 'company_a' then p_person = 'founder'
         when 'company_b' then p_person = 'founder_b'

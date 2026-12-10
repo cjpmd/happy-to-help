@@ -70,7 +70,7 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 | 26 | Options, convertibles and modelling | `phase-26-equity-modelling` | Done (awaiting review) |
 | 27–28 | Data room | — | Paused by the owner |
 | 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | Done (awaiting review) |
-| 30 | Spinout mode and institutions | `phase-30-spinouts` | To do |
+| 30 | Spinout mode and institutions | `phase-30-spinouts` | Done (awaiting review) |
 | 31 | co-fndr links | `phase-31-cofndr-links` | To do |
 | — | Social and ads hub with an AI assistant (monthly AI allowance, Meta and Google Ads adapters flagged off) | to be planned after 31 | To do |
 
@@ -93,6 +93,12 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 - **Agent service:** `investor_readiness` job, `get_readiness_facts` and `save_readiness_report` tools, `skills/investor-readiness`, `prompts/ada.md`, and the mock runtime writes the report from `readinessReport`. The DB-backed test in `test/skills.test.ts` is written but not run here (D110).
 - **App:** Raise → **Readiness**: the score, each check with its fix (draft minutes for a date, mark an EMI grant notified, links to Stay legal, holders and convertibles), SEIS/EIS meters against the limits with sources and check dates, the advance assurance form, and "Ask Ada for a report". `src/lib/readiness.ts` holds the checks, board minutes and report; `crewCatalogue.ts` regenerated.
 - **Tests:** `28_readiness.test.sql` (24 checks); `src/test/readiness.test.ts` (7). 2,424 pgTAP checks, 268 app tests, 30 runnable agent-service tests, both typechecks, lint (22 old warnings), build and `check:fit` pass. Tried in the browser: drafting minutes and marking a grant notified take the demo from 6 to 8 of 9.
+
+### Phase 30 (finished 10 Dec 2026)
+
+- **Migration:** `20261214100000_spinouts.sql`: `institutions`, `institution_members`, `cohorts.institution_id` (backfilled), `spinout_terms`, `spinout_consents`, `institution_sharing`, the access helpers, and the RPCs `create_institution`, `add_institution_member`, `save_spinout_terms`, `request_spinout_consent`, `decide_spinout_consent`, `set_institution_sharing`, `spinout_cap_summary` and `institution_portfolio` (D124). The seed links Taybridge University to the cohort, makes Dr Morag Fraser its TTO, and turns Kelpie Energy into a spinout (10% university stake, an IP licence, a pending consent request).
+- **App:** Raise → **Spinout** for founders (the stake against what was agreed and published guidance, the terms form, consent requests, the sharing switch) and a new **/institution** page for university staff, in the Cohort nav (portfolio, consent decisions for the TTO, each spinout's terms). Logic in `src/lib/spinouts.ts`, mirrored in both stores.
+- **Tests:** `29_spinouts.test.sql` (24 checks: admin-only setup, founders' terms, staff can't read the cap table's tables, the summary's figures, only the TTO decides, portfolio access and sharing) and the read matrix for the three company tables; `src/test/spinouts.test.ts` (6). 2,505 pgTAP checks, 274 app tests, typecheck, lint (22 old warnings), build and `check:fit` pass. Tried in the browser: a founder's Spinout tab, and Morag giving consent from /institution.
 
 ## Crew phases (20–24, started 9 Nov 2026)
 

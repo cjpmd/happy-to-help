@@ -45,6 +45,8 @@ export interface Cohort {
   name: string;
   institution: string;
   credit_pool: number;
+  /** Phase 30: the institution that runs it, once linked. */
+  institution_id?: string | null;
 }
 export interface CohortMentor {
   cohort_id: string;

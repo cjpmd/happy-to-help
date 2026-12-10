@@ -27,6 +27,7 @@ import { Route as AppEvidenceRouteImport } from './routes/_app/evidence'
 import { Route as AppFlightPlanRouteImport } from './routes/_app/flight-plan'
 import { Route as AppGrowRouteImport } from './routes/_app/grow'
 import { Route as AppHqRouteImport } from './routes/_app/hq'
+import { Route as AppInstitutionRouteImport } from './routes/_app/institution'
 import { Route as AppLegalRouteImport } from './routes/_app/legal'
 import { Route as AppMediaRouteImport } from './routes/_app/media'
 import { Route as AppMeetingsRouteImport } from './routes/_app/meetings'
@@ -134,6 +135,11 @@ const AppHqRoute = AppHqRouteImport.update({
   path: '/hq',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInstitutionRoute = AppInstitutionRouteImport.update({
+  id: '/institution',
+  path: '/institution',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLegalRoute = AppLegalRouteImport.update({
   id: '/legal',
   path: '/legal',
@@ -238,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/flight-plan': typeof AppFlightPlanRoute
   '/grow': typeof AppGrowRoute
   '/hq': typeof AppHqRoute
+  '/institution': typeof AppInstitutionRoute
   '/legal': typeof AppLegalRoute
   '/media': typeof AppMediaRoute
   '/meetings': typeof AppMeetingsRoute
@@ -274,6 +281,7 @@ export interface FileRoutesByTo {
   '/flight-plan': typeof AppFlightPlanRoute
   '/grow': typeof AppGrowRoute
   '/hq': typeof AppHqRoute
+  '/institution': typeof AppInstitutionRoute
   '/legal': typeof AppLegalRoute
   '/media': typeof AppMediaRoute
   '/meetings': typeof AppMeetingsRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/_app/flight-plan': typeof AppFlightPlanRoute
   '/_app/grow': typeof AppGrowRoute
   '/_app/hq': typeof AppHqRoute
+  '/_app/institution': typeof AppInstitutionRoute
   '/_app/legal': typeof AppLegalRoute
   '/_app/media': typeof AppMediaRoute
   '/_app/meetings': typeof AppMeetingsRoute
@@ -350,6 +359,7 @@ export interface FileRouteTypes {
     | '/flight-plan'
     | '/grow'
     | '/hq'
+    | '/institution'
     | '/legal'
     | '/media'
     | '/meetings'
@@ -386,6 +396,7 @@ export interface FileRouteTypes {
     | '/flight-plan'
     | '/grow'
     | '/hq'
+    | '/institution'
     | '/legal'
     | '/media'
     | '/meetings'
@@ -423,6 +434,7 @@ export interface FileRouteTypes {
     | '/_app/flight-plan'
     | '/_app/grow'
     | '/_app/hq'
+    | '/_app/institution'
     | '/_app/legal'
     | '/_app/media'
     | '/_app/meetings'
@@ -582,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHqRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/institution': {
+      id: '/_app/institution'
+      path: '/institution'
+      fullPath: '/institution'
+      preLoaderRoute: typeof AppInstitutionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/legal': {
       id: '/_app/legal'
       path: '/legal'
@@ -732,6 +751,7 @@ interface AppRouteChildren {
   AppFlightPlanRoute: typeof AppFlightPlanRoute
   AppGrowRoute: typeof AppGrowRoute
   AppHqRoute: typeof AppHqRoute
+  AppInstitutionRoute: typeof AppInstitutionRoute
   AppLegalRoute: typeof AppLegalRoute
   AppMediaRoute: typeof AppMediaRoute
   AppMeetingsRoute: typeof AppMeetingsRoute
@@ -760,6 +780,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFlightPlanRoute: AppFlightPlanRoute,
   AppGrowRoute: AppGrowRoute,
   AppHqRoute: AppHqRoute,
+  AppInstitutionRoute: AppInstitutionRoute,
   AppLegalRoute: AppLegalRoute,
   AppMediaRoute: AppMediaRoute,
   AppMeetingsRoute: AppMeetingsRoute,

@@ -24,7 +24,7 @@ export const loaders = {
         sb.from("profiles").select("*"),
         sb.from("companies").select("*").order("created_at"),
         sb.from("company_members").select("*"),
-        sb.from("cohorts").select("id, name, institution, credit_pool"),
+        sb.from("cohorts").select("id, name, institution, credit_pool, institution_id"),
         sb.from("cohort_companies").select("*"),
         sb.from("cohort_mentors").select("*"),
       ]);
@@ -357,6 +357,28 @@ export const loaders = {
       })) as DB["relief_limits"],
     };
   },
+  spinouts: async (sb) => {
+    const [institutions, members, terms, consents, sharing] = await Promise.all([
+      sb.from("institutions").select("id, name, kind, tto_email").order("name"),
+      sb.from("institution_members").select("institution_id, user_id, role"),
+      sb.from("spinout_terms").select("*"),
+      sb.from("spinout_consents").select("*").order("created_at", { ascending: false }),
+      sb.from("institution_sharing").select("company_id, institution_id, share_raised"),
+    ]);
+    return {
+      institutions: must(institutions, "institutions") as DB["institutions"],
+      institution_members: must(members, "institution staff") as DB["institution_members"],
+      spinout_terms: must(terms, "spinout terms").map((t) => ({
+        ...t,
+        equity_pct_agreed: t.equity_pct_agreed === null ? null : Number(t.equity_pct_agreed),
+        anti_dilution_until_pence:
+          t.anti_dilution_until_pence === null ? null : Number(t.anti_dilution_until_pence),
+        royalty_pct: t.royalty_pct === null ? null : Number(t.royalty_pct),
+      })) as DB["spinout_terms"],
+      spinout_consents: must(consents, "consent requests") as DB["spinout_consents"],
+      institution_sharing: must(sharing, "sharing") as DB["institution_sharing"],
+    };
+  },
   capture2: async (sb) => {
     const [conns, events, numbers, calls] = await Promise.all([
       sb
@@ -522,6 +544,9 @@ export const TABLE_GROUPS: Partial<Record<keyof Database["public"]["Tables"], Gr
   instruments: "equity",
   round_scenarios: "equity",
   company_tax_relief: "equity",
+  spinout_terms: "spinouts",
+  spinout_consents: "spinouts",
+  institution_sharing: "spinouts",
   call_sessions: "capture2",
 };
 
@@ -606,6 +631,11 @@ export function emptyDb(): DB {
     round_scenarios: [],
     company_tax_relief: [],
     relief_limits: [],
+    institutions: [],
+    institution_members: [],
+    spinout_terms: [],
+    spinout_consents: [],
+    institution_sharing: [],
     routines: [],
     documents: [],
     media: [],

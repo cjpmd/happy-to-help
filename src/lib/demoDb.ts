@@ -8,6 +8,7 @@ import { attributeRuns, seedAgents } from "./crew";
 import { demoEquity } from "./equity";
 import { demoEquityModel } from "./equityModel";
 import { RELIEF_LIMITS } from "./readiness";
+import { demoSpinouts } from "./spinouts";
 import { ACTION_TYPES, CREW_CATALOGUE, STARTER_CREW } from "./crewCatalogue";
 import { defaultPolicies, defaultSettings, defaultVoice } from "./voicePolicy";
 import { businessDefaults, isLayout, workspaceSeed, type LayoutItem } from "./workspace";
@@ -21,6 +22,7 @@ export function demoDb(): DB {
   const agents = crew.flatMap((x) => x.agents);
   const equity = demoEquity(seed.NOW);
   const model = demoEquityModel(seed.NOW);
+  const spin = demoSpinouts(seed.NOW);
   return {
     ...withHarbour(workspaceSeed(seed.companies, seed.tasks)),
     profiles: seed.profiles,
@@ -49,7 +51,10 @@ export function demoDb(): DB {
     contacts: seed.contacts,
     grants: seed.grants,
     site_versions: seed.site_versions,
-    cohorts: seed.cohorts,
+    cohorts: seed.cohorts.map((h) => ({
+      ...h,
+      institution_id: h.institution === "Taybridge University" ? "inst_taybridge" : null,
+    })),
     cohort_companies: seed.cohort_companies,
     cohort_mentors: seed.cohort_mentors,
     job_types: demoJobTypes(),
@@ -88,9 +93,9 @@ export function demoDb(): DB {
     phone_numbers: [],
     call_sessions: [],
     ad_campaigns: [],
-    share_classes: equity.share_classes,
-    stakeholders: [...equity.stakeholders, ...model.stakeholders],
-    equity_events: equity.equity_events,
+    share_classes: [...equity.share_classes, ...spin.share_classes],
+    stakeholders: [...equity.stakeholders, ...model.stakeholders, ...spin.stakeholders],
+    equity_events: [...equity.equity_events, ...spin.equity_events],
     option_schemes: model.option_schemes,
     option_grants: model.option_grants,
     instruments: model.instruments,
@@ -108,6 +113,11 @@ export function demoDb(): DB {
       },
     ],
     relief_limits: RELIEF_LIMITS,
+    institutions: spin.institutions,
+    institution_members: spin.institution_members,
+    spinout_terms: spin.spinout_terms,
+    spinout_consents: spin.spinout_consents,
+    institution_sharing: spin.institution_sharing,
   };
 }
 

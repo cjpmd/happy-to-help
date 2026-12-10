@@ -134,6 +134,8 @@ insert into public.cohort_mentors (cohort_id, user_id) values
   (pg_temp.id('cohort_x'), pg_temp.id('cohort_mentor')),
   (pg_temp.id('cohort_y'), pg_temp.id('other_mentor'));
 
+insert into public.institutions (id, name) values ('44444444-0000-4000-8000-00000000000a', 'Test University');
+
 -- One row of everything for each company.
 do $$
 declare
@@ -249,6 +251,9 @@ begin
       select c, 'asa', id, 1000000, '2026-03-01' from public.stakeholders where company_id = c;
     insert into public.round_scenarios (company_id, name, inputs) values (c, 'Seed', '{}');
     insert into public.company_tax_relief (company_id) values (c);
+    insert into public.spinout_terms (company_id, institution_id) values (c, '44444444-0000-4000-8000-00000000000a');
+    insert into public.spinout_consents (company_id, institution_id, matter) values (c, '44444444-0000-4000-8000-00000000000a', 'New share class');
+    insert into public.institution_sharing (company_id, institution_id) values (c, '44444444-0000-4000-8000-00000000000a');
   end loop;
 end;
 $$;

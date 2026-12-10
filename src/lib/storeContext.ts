@@ -14,6 +14,7 @@ import type * as C from "./crew";
 import type * as E from "./equity";
 import type * as EM from "./equityModel";
 import type * as R from "./readiness";
+import type * as SP from "./spinouts";
 
 /**
  * The app's data, shaped like the Supabase tables. Two providers fill it: the demo store
@@ -104,6 +105,12 @@ export type DB = WorkspaceDB & {
   /** Phase 29: SEIS/EIS advance assurance (founders only) and the statutory limits (config). */
   company_tax_relief: R.TaxRelief[];
   relief_limits: R.ReliefLimit[];
+  /** Phase 30: institutions, their staff, and spinout terms and consents. */
+  institutions: SP.Institution[];
+  institution_members: SP.InstitutionMember[];
+  spinout_terms: SP.SpinoutTerms[];
+  spinout_consents: SP.SpinoutConsent[];
+  institution_sharing: SP.InstitutionSharing[];
   /** Phase 14: every message that came in, and what Sol did with it. */
   inbox_items: InboxItem[];
   /** Phase 8: Auto Mode sessions, what Sol does on its own, and the morning briefs. */
@@ -559,6 +566,22 @@ export interface Ctx {
   markEmiNotified: (grantId: string, date: string) => Promise<boolean>;
   /** Drafts board minutes for the day's recorded allotments into Documents. */
   draftBoardMinutes: (companyId: string, date: string) => Promise<boolean>;
+  /** Spinouts (Phase 30): founders record terms and ask for consent; the TTO decides. */
+  saveSpinoutTerms: (companyId: string, t: SP.TermsInput) => Promise<boolean>;
+  requestSpinoutConsent: (companyId: string, matter: string, detail: string) => Promise<boolean>;
+  decideSpinoutConsent: (
+    id: string,
+    decision: "given" | "refused" | "withdrawn",
+    note?: string,
+  ) => Promise<boolean>;
+  setInstitutionSharing: (
+    companyId: string,
+    institutionId: string,
+    share: boolean,
+  ) => Promise<boolean>;
+  /** Aggregates for founders and institution staff (never the cap table itself). */
+  loadSpinoutSummary: (companyId: string) => Promise<SP.SpinoutSummary | null>;
+  loadPortfolio: (institutionId: string) => Promise<SP.PortfolioRow[] | null>;
   /** The notetaker (Phase 18): calendars, and which meetings Sol joins. */
   connectCalendar: (
     companyId: string,

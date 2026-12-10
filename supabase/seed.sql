@@ -619,3 +619,42 @@ end $$;
 -- Investor readiness (Phase 29): StudyBuddy has applied for SEIS/EIS advance assurance.
 insert into public.company_tax_relief (company_id, advance_assurance, scheme, applied_on, trade_started_on)
 values ('c0000000-0000-4000-8000-000000000001', 'applied', 'both', current_date - 19, current_date - 29);
+
+-- Spinouts (Phase 30): Taybridge University runs the cohort; Dr Morag Fraser is its technology
+-- transfer office. Kelpie Energy is a spinout with a licence to the university's control IP and
+-- a request for consent waiting.
+do $$
+declare
+  uni uuid;
+  c uuid := 'c0000000-0000-4000-8000-000000000002';
+  me uuid := 'a0000000-0000-4000-8000-000000000001';
+  cls uuid;
+  callum uuid;
+  aisha uuid;
+  holder uuid;
+begin
+  insert into public.institutions (name, kind, tto_email) values ('Taybridge University', 'university', 'tto@taybridge.example.ac.uk')
+  on conflict (name) do update set tto_email = excluded.tto_email returning id into uni;
+  update public.cohorts set institution_id = uni where institution = 'Taybridge University';
+  insert into public.institution_members (institution_id, user_id, role) values (uni, 'a0000000-0000-4000-8000-000000000002', 'tto');
+  insert into public.share_classes (company_id, name, created_by) values (c, 'Ordinary', me) returning id into cls;
+  insert into public.stakeholders (company_id, kind, name, email, is_founder, created_by) values
+    (c, 'person', 'Callum Reid', 'callum.reid@example.com', true, me) returning id into callum;
+  insert into public.stakeholders (company_id, kind, name, email, is_founder, created_by) values
+    (c, 'person', 'Aisha Grant', 'aisha.grant@example.com', true, me) returning id into aisha;
+  insert into public.stakeholders (company_id, kind, name, email, created_by) values
+    (c, 'university', 'Taybridge University', 'tto@taybridge.example.ac.uk', me) returning id into holder;
+  insert into public.equity_events (company_id, kind, effective_date, share_class_id, to_stakeholder_id, quantity, price_per_share_pence,
+    on_incorporation, note, status, created_by, recorded_by, recorded_at)
+  values
+    (c, 'allotment', current_date - 13, cls, callum, 600000, 0.01, true, 'Subscriber shares', 'recorded', me, me, now() - interval '13 days'),
+    (c, 'allotment', current_date - 13, cls, aisha, 300000, 0.01, true, 'Subscriber shares', 'recorded', me, me, now() - interval '13 days'),
+    (c, 'allotment', current_date - 13, cls, holder, 100000, 0.01, true, 'University founding stake', 'recorded', me, me, now() - interval '13 days');
+  insert into public.spinout_terms (company_id, institution_id, university_stakeholder_id, sector, ip_arrangement, ip_document_title,
+    equity_pct_agreed, consent_matters, tto_contact, status)
+  values (c, uni, holder, 'deep_tech', 'licence', 'Exclusive licence: tenement heating control (TU-2025-031)', 10,
+    '{"New share classes","Selling or licensing the IP","Changing the business"}', 'Dr Morag Fraser', 'agreed');
+  insert into public.institution_sharing (company_id, institution_id, share_raised) values (c, uni, true);
+  insert into public.spinout_consents (company_id, institution_id, matter, detail, requested_by)
+  values (c, uni, 'Sub-licence to a housing association pilot', 'A 6-month, non-exclusive pilot licence to Tay Homes for 40 flats.', me);
+end $$;

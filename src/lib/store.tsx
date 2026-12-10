@@ -60,6 +60,14 @@ import {
 } from "./equityModel";
 import { minutesFor } from "./readiness";
 import {
+  demoDecideConsent,
+  demoRequestConsent,
+  demoSaveTerms,
+  demoSetSharing,
+  portfolio,
+  spinoutSummary,
+} from "./spinouts";
+import {
   demoAddPhoneNumber,
   demoConnectCalendar,
   demoDisconnectCalendar,
@@ -1317,6 +1325,77 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
     },
     [db, isFounder],
   );
+  // Spinouts (Phase 30): the same rules as the database's RPCs (src/lib/spinouts.ts).
+  const spinChange = useCallback(
+    (r: { db: object } | { error: string }, summary?: { cid: string; text: string }) => {
+      if ("error" in r) {
+        toast.error(r.error);
+        return false;
+      }
+      setDb((d) => ({
+        ...d,
+        ...(r.db as Partial<DB>),
+        activity_events: summary
+          ? [
+              {
+                id: uid("ev"),
+                company_id: summary.cid,
+                type: "raise",
+                summary: summary.text,
+                created_at: new Date().toISOString(),
+              },
+              ...d.activity_events,
+            ]
+          : d.activity_events,
+      }));
+      return true;
+    },
+    [],
+  );
+  const saveSpinoutTerms = useCallback<Ctx["saveSpinoutTerms"]>(
+    async (cid, t) => isFounder(cid) && spinChange(demoSaveTerms(db, cid, t)),
+    [db, isFounder, spinChange],
+  );
+  const requestSpinoutConsent = useCallback<Ctx["requestSpinoutConsent"]>(
+    async (cid, matter, detail) =>
+      isFounder(cid) &&
+      spinChange(demoRequestConsent(db, cid, matter, detail, user.id, { now: new Date(), uid }), {
+        cid,
+        text: `Asked the university for consent: ${matter.trim().slice(0, 120)}`,
+      }),
+    [db, isFounder, spinChange, user],
+  );
+  const decideSpinoutConsent = useCallback<Ctx["decideSpinoutConsent"]>(
+    async (id, decision, note = "") => {
+      const c = db.spinout_consents.find((x) => x.id === id);
+      return spinChange(
+        demoDecideConsent(db, id, decision, note, user.id, { now: new Date(), uid }),
+        c ? { cid: c.company_id, text: `University consent ${decision}: ${c.matter}` } : undefined,
+      );
+    },
+    [db, spinChange, user],
+  );
+  const setInstitutionSharing = useCallback<Ctx["setInstitutionSharing"]>(
+    async (cid, inst, share) => isFounder(cid) && spinChange(demoSetSharing(db, cid, inst, share)),
+    [db, isFounder, spinChange],
+  );
+  const loadSpinoutSummary = useCallback<Ctx["loadSpinoutSummary"]>(
+    async (cid) => spinoutSummary(db, cid, seed.NOW.toISOString().slice(0, 10)),
+    [db],
+  );
+  const loadPortfolio = useCallback<Ctx["loadPortfolio"]>(
+    async (inst) => {
+      const staff = db.institution_members.some(
+        (m) => m.institution_id === inst && m.user_id === user.id,
+      );
+      if (!staff && user.role !== "admin") {
+        toast.error("Only the institution's staff can see its portfolio");
+        return null;
+      }
+      return portfolio(db, inst);
+    },
+    [db, user],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) => {
       if (!isFounder(cid)) return false;
@@ -1865,6 +1944,12 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       updateTaxRelief,
       markEmiNotified,
       draftBoardMinutes,
+      saveSpinoutTerms,
+      requestSpinoutConsent,
+      decideSpinoutConsent,
+      setInstitutionSharing,
+      loadSpinoutSummary,
+      loadPortfolio,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1966,6 +2051,12 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       updateTaxRelief,
       markEmiNotified,
       draftBoardMinutes,
+      saveSpinoutTerms,
+      requestSpinoutConsent,
+      decideSpinoutConsent,
+      setInstitutionSharing,
+      loadSpinoutSummary,
+      loadPortfolio,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
