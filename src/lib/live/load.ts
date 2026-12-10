@@ -379,6 +379,28 @@ export const loaders = {
       institution_sharing: must(sharing, "sharing") as DB["institution_sharing"],
     };
   },
+  network: async (sb) => {
+    const [vesting, connections, requests] = await Promise.all([
+      sb.from("founder_vesting").select("*"),
+      sb
+        .from("network_connections")
+        .select("company_id, connected, fields, connected_at, disconnected_at"),
+      sb
+        .from("network_requests")
+        .select(
+          "id, company_id, kind, title, description, skills, commitment, pay, academic_credit, pillar, closes_on, status, external_ref, submitted_at, created_at",
+        )
+        .order("created_at", { ascending: false }),
+    ]);
+    return {
+      founder_vesting: must(vesting, "founder vesting").map((v) => ({
+        ...v,
+        shares: Number(v.shares),
+      })) as DB["founder_vesting"],
+      network_connections: must(connections, "network connection") as DB["network_connections"],
+      network_requests: must(requests, "network requests") as DB["network_requests"],
+    };
+  },
   capture2: async (sb) => {
     const [conns, events, numbers, calls] = await Promise.all([
       sb
@@ -547,6 +569,9 @@ export const TABLE_GROUPS: Partial<Record<keyof Database["public"]["Tables"], Gr
   spinout_terms: "spinouts",
   spinout_consents: "spinouts",
   institution_sharing: "spinouts",
+  founder_vesting: "network",
+  network_connections: "network",
+  network_requests: "network",
   call_sessions: "capture2",
 };
 
@@ -636,6 +661,9 @@ export function emptyDb(): DB {
     spinout_terms: [],
     spinout_consents: [],
     institution_sharing: [],
+    founder_vesting: [],
+    network_connections: [],
+    network_requests: [],
     routines: [],
     documents: [],
     media: [],

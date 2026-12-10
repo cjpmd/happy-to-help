@@ -3355,6 +3355,71 @@ export type Database = {
           },
         ];
       };
+      founder_vesting: {
+        Row: {
+          cliff_months: number;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          leaver_terms: string;
+          note: string;
+          shares: number;
+          stakeholder_id: string;
+          total_months: number;
+          vesting_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cliff_months?: number;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leaver_terms?: string;
+          note?: string;
+          shares: number;
+          stakeholder_id: string;
+          total_months?: number;
+          vesting_start: string;
+        };
+        Update: {
+          cliff_months?: number;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          leaver_terms?: string;
+          note?: string;
+          shares?: number;
+          stakeholder_id?: string;
+          total_months?: number;
+          vesting_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "founder_vesting_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "founder_vesting_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "founder_vesting_stakeholder_id_fkey";
+            columns: ["stakeholder_id"];
+            isOneToOne: true;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gate_comments: {
         Row: {
           author_id: string;
@@ -4361,6 +4426,125 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      network_connections: {
+        Row: {
+          company_id: string;
+          connected: boolean;
+          connected_at: string | null;
+          connected_by: string | null;
+          disconnected_at: string | null;
+          fields: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          connected?: boolean;
+          connected_at?: string | null;
+          connected_by?: string | null;
+          disconnected_at?: string | null;
+          fields?: string[];
+        };
+        Update: {
+          company_id?: string;
+          connected?: boolean;
+          connected_at?: string | null;
+          connected_by?: string | null;
+          disconnected_at?: string | null;
+          fields?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "network_connections_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: true;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "network_connections_connected_by_fkey";
+            columns: ["connected_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      network_requests: {
+        Row: {
+          academic_credit: boolean;
+          closes_on: string | null;
+          commitment: string;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          external_ref: string | null;
+          id: string;
+          kind: string;
+          pay: string;
+          pillar: string | null;
+          skills: string[];
+          status: string;
+          submitted_at: string | null;
+          synced_at: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          academic_credit?: boolean;
+          closes_on?: string | null;
+          commitment?: string;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          external_ref?: string | null;
+          id?: string;
+          kind: string;
+          pay?: string;
+          pillar?: string | null;
+          skills?: string[];
+          status?: string;
+          submitted_at?: string | null;
+          synced_at?: string | null;
+          title: string;
+        };
+        Update: {
+          academic_credit?: boolean;
+          closes_on?: string | null;
+          commitment?: string;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          external_ref?: string | null;
+          id?: string;
+          kind?: string;
+          pay?: string;
+          pillar?: string | null;
+          skills?: string[];
+          status?: string;
+          submitted_at?: string | null;
+          synced_at?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "network_requests_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "network_requests_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       notetaker_series: {
         Row: {
@@ -6276,12 +6460,14 @@ export type Database = {
         Returns: boolean;
       };
       close_inbox_item: { Args: { p_item: string; p_status?: string }; Returns: undefined };
+      close_network_request: { Args: { p_request: string }; Returns: undefined };
       complete_commitment: {
         Args: { p_commitment: string; p_status?: string };
         Returns: undefined;
       };
       complete_task: { Args: { p_task: string }; Returns: undefined };
       connect_mock_calendar: { Args: { p_company: string }; Returns: string };
+      connect_network: { Args: { p_company: string; p_fields: string[] }; Returns: undefined };
       convert_instrument: {
         Args: { p_class: string | null; p_date: string; p_instrument: string; p_quantity: number };
         Returns: string;
@@ -6426,8 +6612,11 @@ export type Database = {
       };
       delete_bot: { Args: { p_bot: string }; Returns: undefined };
       delete_equity_draft: { Args: { p_event: string }; Returns: undefined };
+      delete_founder_vesting: { Args: { p_stakeholder: string }; Returns: undefined };
+      delete_network_request: { Args: { p_request: string }; Returns: undefined };
       delete_round_scenario: { Args: { p_scenario: string }; Returns: undefined };
       disconnect_calendar: { Args: { p_connection: string }; Returns: undefined };
+      disconnect_network: { Args: { p_company: string }; Returns: number };
       draft_outreach: {
         Args: { p_body: string; p_company: string; p_subject: string; p_to: string };
         Returns: string;
@@ -6523,6 +6712,10 @@ export type Database = {
       mark_emi_notified: { Args: { p_date: string; p_grant: string }; Returns: undefined };
       minutes_estimate: { Args: { p_duration_seconds: number; p_source: string }; Returns: number };
       minutes_left_today: { Args: { p_company: string }; Returns: number };
+      network_outbox: {
+        Args: { p_limit?: number };
+        Returns: { action: string; company_id: string; payload: Json; request_id: string }[];
+      };
       pause_ad: { Args: { p_ad: string }; Returns: undefined };
       post_chat_message: { Args: { p_company: string; p_content: string }; Returns: string };
       process_inbox_item: { Args: { p_item: string }; Returns: string };
@@ -6595,6 +6788,10 @@ export type Database = {
         Returns: undefined;
       };
       record_equity_events: { Args: { p_company: string; p_events: string[] }; Returns: number };
+      record_network_sync: {
+        Args: { p_external_ref?: string | null; p_request: string; p_status: string };
+        Returns: undefined;
+      };
       refund_run: { Args: { p_reason?: string; p_run: string }; Returns: number };
       release_hold: { Args: { p_note?: string; p_run: string }; Returns: number };
       report_client_error: {
@@ -6625,7 +6822,36 @@ export type Database = {
         Returns: number;
       };
       save_form: { Args: { p_form: string; p_patch: Json }; Returns: undefined };
+      save_founder_vesting: {
+        Args: {
+          p_cliff_months?: number;
+          p_company: string;
+          p_leaver_terms?: string;
+          p_note?: string;
+          p_shares: number;
+          p_stakeholder: string;
+          p_total_months?: number;
+          p_vesting_start: string;
+        };
+        Returns: undefined;
+      };
       save_hub_page: { Args: { p_company: string; p_patch: Json }; Returns: undefined };
+      save_network_request: {
+        Args: {
+          p_academic_credit: boolean;
+          p_closes_on: string | null;
+          p_commitment: string;
+          p_company: string;
+          p_description: string;
+          p_id: string | null;
+          p_kind: string;
+          p_pay: string;
+          p_pillar: string | null;
+          p_skills: string[];
+          p_title: string;
+        };
+        Returns: string;
+      };
       save_round_scenario: {
         Args: { p_company: string; p_inputs: Json; p_name: string };
         Returns: string;
@@ -6728,6 +6954,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      submit_network_request: { Args: { p_request: string }; Returns: undefined };
       unsubscribe_contact: { Args: { p_contact: string }; Returns: boolean };
       update_ads_monthly_cap: { Args: { p_cap: number; p_company: string }; Returns: undefined };
       update_agent_settings: {

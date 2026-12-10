@@ -9,6 +9,7 @@ import { demoEquity } from "./equity";
 import { demoEquityModel } from "./equityModel";
 import { RELIEF_LIMITS } from "./readiness";
 import { demoSpinouts } from "./spinouts";
+import { demoNetwork } from "./network";
 import { ACTION_TYPES, CREW_CATALOGUE, STARTER_CREW } from "./crewCatalogue";
 import { defaultPolicies, defaultSettings, defaultVoice } from "./voicePolicy";
 import { businessDefaults, isLayout, workspaceSeed, type LayoutItem } from "./workspace";
@@ -23,6 +24,7 @@ export function demoDb(): DB {
   const equity = demoEquity(seed.NOW);
   const model = demoEquityModel(seed.NOW);
   const spin = demoSpinouts(seed.NOW);
+  const net = demoNetwork(seed.NOW);
   return {
     ...withHarbour(workspaceSeed(seed.companies, seed.tasks)),
     profiles: seed.profiles,
@@ -118,6 +120,9 @@ export function demoDb(): DB {
     spinout_terms: spin.spinout_terms,
     spinout_consents: spin.spinout_consents,
     institution_sharing: spin.institution_sharing,
+    founder_vesting: net.founder_vesting,
+    network_connections: net.network_connections,
+    network_requests: net.network_requests,
   };
 }
 

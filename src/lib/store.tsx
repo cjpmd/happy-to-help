@@ -60,6 +60,16 @@ import {
 } from "./equityModel";
 import { minutesFor } from "./readiness";
 import {
+  demoCloseRequest,
+  demoConnect,
+  demoDeleteRequest,
+  demoDisconnect,
+  demoSaveRequest,
+  demoSaveVesting,
+  demoSubmit,
+  founderAgreementFor,
+} from "./network";
+import {
   demoDecideConsent,
   demoRequestConsent,
   demoSaveTerms,
@@ -1396,6 +1406,117 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
     },
     [db, user],
   );
+  // Founder vesting and co-fndr (Phase 31): the same rules as the database's RPCs.
+  const netCtx = () => ({ now: new Date(), uid });
+  const memberOf = useCallback(
+    (cid: string, roles: string[]) =>
+      db.company_members.some(
+        (m) => m.company_id === cid && m.user_id === user.id && roles.includes(m.role),
+      ),
+    [db, user],
+  );
+  const saveFounderVesting = useCallback<Ctx["saveFounderVesting"]>(
+    async (cid, v) => isFounder(cid) && spinChange(demoSaveVesting(db, cid, v, netCtx())),
+    [db, isFounder, spinChange],
+  );
+  const deleteFounderVesting = useCallback<Ctx["deleteFounderVesting"]>(
+    async (id) => {
+      const v = db.founder_vesting.find((x) => x.stakeholder_id === id);
+      if (!v || !isFounder(v.company_id)) return false;
+      setDb((d) => ({
+        ...d,
+        founder_vesting: d.founder_vesting.filter((x) => x.stakeholder_id !== id),
+      }));
+      return true;
+    },
+    [db, isFounder],
+  );
+  const draftFounderAgreement = useCallback<Ctx["draftFounderAgreement"]>(
+    async (cid) => {
+      if (!isFounder(cid)) return false;
+      const doc = founderAgreementFor(db, cid, new Date().toISOString().slice(0, 10));
+      if (!doc) {
+        toast.error("Mark your founders on the cap table first");
+        return false;
+      }
+      setDb((d) => {
+        const existing = d.documents.find((x) => x.company_id === cid && x.title === doc.title);
+        const version = {
+          version: (existing?.versions.at(-1)?.version ?? 0) + 1,
+          content: doc.content,
+          date: new Date().toISOString(),
+        };
+        return {
+          ...d,
+          documents: existing
+            ? d.documents.map((x) =>
+                x.id === existing.id ? { ...x, versions: [...x.versions, version] } : x,
+              )
+            : [
+                ...d.documents,
+                { id: uid("doc"), company_id: cid, title: doc.title, versions: [version] },
+              ],
+        };
+      });
+      toast.success("Co-founder agreement drafted in Documents.");
+      return true;
+    },
+    [db, isFounder],
+  );
+  const saveNetworkRequest = useCallback<Ctx["saveNetworkRequest"]>(
+    async (cid, r) => {
+      if (!memberOf(cid, ["founder", "teammate"])) {
+        toast.error("Only founders and teammates can draft network requests");
+        return null;
+      }
+      const res = demoSaveRequest(db, cid, r, netCtx());
+      return spinChange(res) && "id" in res ? res.id : null;
+    },
+    [db, memberOf, spinChange],
+  );
+  const deleteNetworkRequest = useCallback<Ctx["deleteNetworkRequest"]>(
+    async (id) => spinChange(demoDeleteRequest(db, id)),
+    [db, spinChange],
+  );
+  const connectNetwork = useCallback<Ctx["connectNetwork"]>(
+    async (cid, fields) =>
+      isFounder(cid) &&
+      spinChange(demoConnect(db, cid, fields, netCtx()), {
+        cid,
+        text: `Connected to co-fndr, sharing: ${fields.join(", ")}`,
+      }),
+    [db, isFounder, spinChange],
+  );
+  const disconnectNetwork = useCallback<Ctx["disconnectNetwork"]>(
+    async (cid) => {
+      if (!isFounder(cid)) return false;
+      const r = demoDisconnect(db, cid, netCtx());
+      return spinChange(r, {
+        cid,
+        text: `Disconnected from co-fndr; ${"withdrawn" in r ? r.withdrawn : 0} request(s) withdrawn`,
+      });
+    },
+    [db, isFounder, spinChange],
+  );
+  const submitNetworkRequest = useCallback<Ctx["submitNetworkRequest"]>(
+    async (id) => {
+      const r = db.network_requests.find((x) => x.id === id);
+      if (!r || !isFounder(r.company_id)) return false;
+      return spinChange(demoSubmit(db, id, netCtx()), {
+        cid: r.company_id,
+        text: `Sent to co-fndr: ${r.title}`,
+      });
+    },
+    [db, isFounder, spinChange],
+  );
+  const closeNetworkRequest = useCallback<Ctx["closeNetworkRequest"]>(
+    async (id) => {
+      const r = db.network_requests.find((x) => x.id === id);
+      if (!r || !isFounder(r.company_id)) return false;
+      return spinChange(demoCloseRequest(db, id));
+    },
+    [db, isFounder, spinChange],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) => {
       if (!isFounder(cid)) return false;
@@ -1950,6 +2071,15 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       setInstitutionSharing,
       loadSpinoutSummary,
       loadPortfolio,
+      saveFounderVesting,
+      deleteFounderVesting,
+      draftFounderAgreement,
+      saveNetworkRequest,
+      deleteNetworkRequest,
+      connectNetwork,
+      disconnectNetwork,
+      submitNetworkRequest,
+      closeNetworkRequest,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -2057,6 +2187,15 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       setInstitutionSharing,
       loadSpinoutSummary,
       loadPortfolio,
+      saveFounderVesting,
+      deleteFounderVesting,
+      draftFounderAgreement,
+      saveNetworkRequest,
+      deleteNetworkRequest,
+      connectNetwork,
+      disconnectNetwork,
+      submitNetworkRequest,
+      closeNetworkRequest,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

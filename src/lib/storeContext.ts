@@ -15,6 +15,7 @@ import type * as E from "./equity";
 import type * as EM from "./equityModel";
 import type * as R from "./readiness";
 import type * as SP from "./spinouts";
+import type * as NW from "./network";
 
 /**
  * The app's data, shaped like the Supabase tables. Two providers fill it: the demo store
@@ -111,6 +112,10 @@ export type DB = WorkspaceDB & {
   spinout_terms: SP.SpinoutTerms[];
   spinout_consents: SP.SpinoutConsent[];
   institution_sharing: SP.InstitutionSharing[];
+  /** Phase 31: founder vesting (founders only) and co-fndr requests and consent. */
+  founder_vesting: NW.FounderVesting[];
+  network_connections: NW.NetworkConnection[];
+  network_requests: NW.NetworkRequest[];
   /** Phase 14: every message that came in, and what Sol did with it. */
   inbox_items: InboxItem[];
   /** Phase 8: Auto Mode sessions, what Sol does on its own, and the morning briefs. */
@@ -582,6 +587,20 @@ export interface Ctx {
   /** Aggregates for founders and institution staff (never the cap table itself). */
   loadSpinoutSummary: (companyId: string) => Promise<SP.SpinoutSummary | null>;
   loadPortfolio: (institutionId: string) => Promise<SP.PortfolioRow[] | null>;
+  /** Founder vesting and the co-founder agreement (Phase 31), founders only. */
+  saveFounderVesting: (
+    companyId: string,
+    v: Omit<NW.FounderVesting, "id" | "company_id">,
+  ) => Promise<boolean>;
+  deleteFounderVesting: (stakeholderId: string) => Promise<boolean>;
+  draftFounderAgreement: (companyId: string) => Promise<boolean>;
+  /** co-fndr (Phase 31): drafts by founders and teammates; consent and sending by founders. */
+  saveNetworkRequest: (companyId: string, r: NW.RequestInput) => Promise<string | null>;
+  deleteNetworkRequest: (id: string) => Promise<boolean>;
+  connectNetwork: (companyId: string, fields: NW.NetworkField[]) => Promise<boolean>;
+  disconnectNetwork: (companyId: string) => Promise<boolean>;
+  submitNetworkRequest: (id: string) => Promise<boolean>;
+  closeNetworkRequest: (id: string) => Promise<boolean>;
   /** The notetaker (Phase 18): calendars, and which meetings Sol joins. */
   connectCalendar: (
     companyId: string,

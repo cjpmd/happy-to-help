@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { minutesFor } from "../readiness";
+import { founderAgreementFor } from "../network";
 import type * as T from "../types";
 import {
   StoreCtx,
@@ -1032,6 +1033,111 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
     },
     [sb],
   );
+  // Founder vesting and co-fndr (Phase 31).
+  const saveFounderVesting = useCallback<Ctx["saveFounderVesting"]>(
+    async (cid, v) =>
+      (await call(
+        () =>
+          sb.rpc("save_founder_vesting", {
+            p_company: cid,
+            p_stakeholder: v.stakeholder_id,
+            p_shares: v.shares,
+            p_vesting_start: v.vesting_start,
+            p_cliff_months: v.cliff_months,
+            p_total_months: v.total_months,
+            p_leaver_terms: v.leaver_terms,
+            p_note: v.note,
+          }),
+        ["network"],
+      )) !== false,
+    [sb, call],
+  );
+  const deleteFounderVesting = useCallback<Ctx["deleteFounderVesting"]>(
+    async (id) =>
+      (await call(() => sb.rpc("delete_founder_vesting", { p_stakeholder: id }), ["network"])) !==
+      false,
+    [sb, call],
+  );
+  const draftFounderAgreement = useCallback<Ctx["draftFounderAgreement"]>(
+    async (cid) => {
+      const doc = founderAgreementFor(db, cid, new Date().toISOString().slice(0, 10));
+      if (!doc) {
+        toast.error("Mark your founders on the cap table first");
+        return false;
+      }
+      const r = await call(
+        () =>
+          sb.rpc("save_equity_document", {
+            p_company: cid,
+            p_title: doc.title,
+            p_content: doc.content,
+          }),
+        ["documents", "activity_events"],
+      );
+      if (r === false) return false;
+      toast.success("Co-founder agreement drafted in Documents.");
+      return true;
+    },
+    [sb, call, db],
+  );
+  const saveNetworkRequest = useCallback<Ctx["saveNetworkRequest"]>(
+    async (cid, r) => {
+      const id = await call(
+        () =>
+          sb.rpc("save_network_request", {
+            p_company: cid,
+            p_id: r.id ?? null,
+            p_kind: r.kind,
+            p_title: r.title,
+            p_description: r.description,
+            p_skills: r.skills,
+            p_commitment: r.commitment,
+            p_pay: r.pay,
+            p_academic_credit: r.academic_credit,
+            p_pillar: r.pillar,
+            p_closes_on: r.closes_on,
+          }),
+        ["network"],
+      );
+      return id || null;
+    },
+    [sb, call],
+  );
+  const deleteNetworkRequest = useCallback<Ctx["deleteNetworkRequest"]>(
+    async (id) =>
+      (await call(() => sb.rpc("delete_network_request", { p_request: id }), ["network"])) !==
+      false,
+    [sb, call],
+  );
+  const connectNetwork = useCallback<Ctx["connectNetwork"]>(
+    async (cid, fields) =>
+      (await call(
+        () => sb.rpc("connect_network", { p_company: cid, p_fields: fields }),
+        ["network", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const disconnectNetwork = useCallback<Ctx["disconnectNetwork"]>(
+    async (cid) =>
+      (await call(
+        () => sb.rpc("disconnect_network", { p_company: cid }),
+        ["network", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const submitNetworkRequest = useCallback<Ctx["submitNetworkRequest"]>(
+    async (id) =>
+      (await call(
+        () => sb.rpc("submit_network_request", { p_request: id }),
+        ["network", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const closeNetworkRequest = useCallback<Ctx["closeNetworkRequest"]>(
+    async (id) =>
+      (await call(() => sb.rpc("close_network_request", { p_request: id }), ["network"])) !== false,
+    [sb, call],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) =>
       (await call(() => sb.rpc("add_mock_phone_number", { p_company: cid }), ["capture2"])) !==
@@ -1559,6 +1665,15 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       setInstitutionSharing,
       loadSpinoutSummary,
       loadPortfolio,
+      saveFounderVesting,
+      deleteFounderVesting,
+      draftFounderAgreement,
+      saveNetworkRequest,
+      deleteNetworkRequest,
+      connectNetwork,
+      disconnectNetwork,
+      submitNetworkRequest,
+      closeNetworkRequest,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1672,6 +1787,15 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       setInstitutionSharing,
       loadSpinoutSummary,
       loadPortfolio,
+      saveFounderVesting,
+      deleteFounderVesting,
+      draftFounderAgreement,
+      saveNetworkRequest,
+      deleteNetworkRequest,
+      connectNetwork,
+      disconnectNetwork,
+      submitNetworkRequest,
+      closeNetworkRequest,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
