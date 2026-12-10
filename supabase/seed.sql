@@ -615,3 +615,7 @@ begin
     values (c, 'asa', fund, 2500000, 20, 300000000, cls, current_date - 20, current_date + 160,
       '£25k ASA, 20% discount, £3m cap, 6-month longstop', me);
 end $$;
+
+-- Investor readiness (Phase 29): StudyBuddy has applied for SEIS/EIS advance assurance.
+insert into public.company_tax_relief (company_id, advance_assurance, scheme, applied_on, trade_started_on)
+values ('c0000000-0000-4000-8000-000000000001', 'applied', 'both', current_date - 19, current_date - 29);
