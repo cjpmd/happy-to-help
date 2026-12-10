@@ -585,3 +585,33 @@ begin
     price_per_share_pence, tax_relief, note, created_by)
   values (c, 'allotment', current_date - 1, cls, tay, 25000, 100, 'pending', 'Syndicate follow-on, waiting on EIS advance assurance', me);
 end $$;
+
+-- Options and convertibles (Phase 26): StudyBuddy's EMI scheme with its first grant (the HMRC
+-- notification is due by 6 July after the tax year), and a £25k ASA from Launch Tayside Fund.
+do $$
+declare
+  c uuid := 'c0000000-0000-4000-8000-000000000001';
+  me uuid := 'a0000000-0000-4000-8000-000000000001';
+  cls uuid := (select id from public.share_classes where company_id = 'c0000000-0000-4000-8000-000000000001' and name = 'Ordinary');
+  priya uuid;
+  fund uuid;
+  scheme uuid;
+  item uuid;
+begin
+  insert into public.stakeholders (company_id, kind, name, email, is_employee, created_by)
+    values (c, 'person', 'Priya Shah', 'priya.shah@example.com', true, me) returning id into priya;
+  insert into public.stakeholders (company_id, kind, name, email, created_by)
+    values (c, 'entity', 'Launch Tayside Fund', '', me) returning id into fund;
+  insert into public.option_schemes (company_id, kind, name, share_class_id, pool_size, created_by)
+    values (c, 'emi', 'Staff EMI', cls, 100000, me) returning id into scheme;
+  insert into public.compliance_items (company_id, title, category, due_date, status, statutory)
+    values (c, format('Notify HMRC of the EMI option grant to Priya Shah on %s', to_char(current_date - 5, 'FMDD Mon YYYY')),
+      'HMRC', private.emi_notify_by(current_date - 5), 'upcoming', true) returning id into item;
+  insert into public.option_grants (company_id, scheme_id, holder_id, quantity, exercise_price_pence, grant_date, vesting_start,
+    cliff_months, total_months, vest_every_months, acceleration, compliance_item_id, note, created_by)
+    values (c, scheme, priya, 20000, 100, current_date - 5, current_date - 5, 12, 48, 1, 'double', item, 'First engineering hire', me);
+  insert into public.instruments (company_id, kind, holder_id, principal_pence, discount_pct, valuation_cap_pence, share_class_id,
+    issue_date, longstop_date, note, created_by)
+    values (c, 'asa', fund, 2500000, 20, 300000000, cls, current_date - 20, current_date + 160,
+      '£25k ASA, 20% discount, £3m cap, 6-month longstop', me);
+end $$;
