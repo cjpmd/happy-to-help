@@ -254,6 +254,10 @@ begin
     insert into public.spinout_terms (company_id, institution_id) values (c, '44444444-0000-4000-8000-00000000000a');
     insert into public.spinout_consents (company_id, institution_id, matter) values (c, '44444444-0000-4000-8000-00000000000a', 'New share class');
     insert into public.institution_sharing (company_id, institution_id) values (c, '44444444-0000-4000-8000-00000000000a');
+    insert into public.founder_vesting (company_id, stakeholder_id, shares, vesting_start)
+      select c, id, 500, '2026-01-05' from public.stakeholders where company_id = c and is_founder;
+    insert into public.network_connections (company_id) values (c);
+    insert into public.network_requests (company_id, kind, title) values (c, 'role', 'Fixture role');
   end loop;
 end;
 $$;

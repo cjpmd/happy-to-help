@@ -658,3 +658,16 @@ begin
   insert into public.spinout_consents (company_id, institution_id, matter, detail, requested_by)
   values (c, uni, 'Sub-licence to a housing association pilot', 'A 6-month, non-exclusive pilot licence to Tay Homes for 40 flats.', me);
 end $$;
+
+-- co-fndr links (Phase 31): StudyBuddy's founders vest over four years with a one-year cliff, and
+-- two requests wait as drafts. Not connected to the network.
+insert into public.founder_vesting (company_id, stakeholder_id, shares, vesting_start, cliff_months, total_months, leaver_terms, created_by)
+select company_id, id, case name when 'Aisha Grant' then 800000 else 200000 end, current_date - 29, 12, 48, 'good_bad', 'a0000000-0000-4000-8000-000000000001'
+from public.stakeholders where company_id = 'c0000000-0000-4000-8000-000000000001' and name in ('Aisha Grant', 'Ewan Doig');
+insert into public.network_requests (company_id, kind, title, description, skills, commitment, pay, academic_credit, pillar, created_by) values
+  ('c0000000-0000-4000-8000-000000000001', 'student_project', 'Question-bank audit for Higher Biology',
+   'Check 300 practice questions against the SQA course specification and flag gaps. Suits a Life Sciences or Education student.',
+   '{Biology,"Attention to detail"}', '6 weeks, about 5 hours a week', 'credit_only', true, null, 'a0000000-0000-4000-8000-000000000001'),
+  ('c0000000-0000-4000-8000-000000000001', 'expert_help', 'Data protection for an app used by under-18s',
+   'An hour with someone who knows UK GDPR and the Children''s Code, before we open to schools.',
+   '{"UK GDPR","Children''s Code"}', 'One session', 'unpaid', false, 'legal_ip', 'a0000000-0000-4000-8000-000000000001');
