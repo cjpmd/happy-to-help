@@ -67,7 +67,7 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 | # | Phase | Branch | Status |
 |---|---|---|---|
 | 25 | Cap table core | `phase-25-cap-table` | Done (awaiting review) |
-| 26 | Options, convertibles and modelling | `phase-26-equity-modelling` | To do |
+| 26 | Options, convertibles and modelling | `phase-26-equity-modelling` | Done (awaiting review) |
 | 27–28 | Data room | — | Paused by the owner |
 | 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | To do |
 | 30 | Spinout mode and institutions | `phase-30-spinouts` | To do |
@@ -80,6 +80,12 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 - **App:** Raise now has Pipeline and Equity tabs (`?tab=equity`). Equity (`src/components/mission/Equity.tsx`): cap table as at any date, ownership bar, readouts (shares in issue, holders, founders' share, money raised), drafts to record together, history with reversals, holders and classes, CSV import (UK dates, prices in pounds), and cap table and ledger CSV exports (formula-safe, D118). Logic and the demo store's copies of every rule are in `src/lib/equity.ts`; both stores implement the seven new actions.
 - **Tests:** `26_cap_table.test.sql` (36 checks) and the read-access matrix now covers the three tables as founders-only; `src/test/equity.test.ts` (11 tests). 2,282 pgTAP checks, the app tests, typecheck, lint (22 old warnings), build and `check:fit` pass. Screenshots checked at 1440×900 and 390×844 with no console errors; record and import tried in the demo.
 - **Not done here:** types for the new tables came from `scripts/db/gen-table-types.py` (D110); run `npm run db:types` against a Supabase dev branch before applying to the London project. Legal templates and the SH01 rule need checking (plan section 7).
+
+### Phase 26 (finished 10 Dec 2026)
+
+- **Migration:** `20261212100000_equity_modelling.sql`: `option_schemes`, `option_grants` (vesting, acceleration, lapses), `instruments` (ASAs, loan notes, warrants), `round_scenarios`, founders-only RLS, and `equity_events.option_grant_id` / `instrument_id`. RPCs: `create_option_scheme`, `resize_option_pool` (never below what's granted), `grant_options` (from the pool; EMI grants put their HMRC deadline on Stay legal), `lapse_options`, `exercise_options` and `convert_instrument` (both add linked allotment drafts, D119), `add_instrument`, `end_instrument`, `save_round_scenario`, `delete_round_scenario`. The seed adds StudyBuddy's Staff EMI scheme with Priya's grant and a £25k ASA from Launch Tayside Fund.
+- **App:** Raise gets **Options** (fully diluted readouts, schemes and pool sizes, grants with vesting today, exercise and lapse, convertibles and warrants with convert/repaid/lapsed and a longstop warning, fully diluted by holder) and **Modeller** (a priced round with the pool shuffle and ASA conversion, before/after table, saved scenarios, and an exit waterfall with preferences), D120. Logic in `src/lib/equityModel.ts`, mirrored in both stores.
+- **Tests:** `27_equity_modelling.test.sql` (pool limits, EMI deadline and tax-year edge, lapses, exercises and conversions as linked drafts, once only, founders only); `src/test/equityModel.test.ts` (vesting, fully diluted, the round with worked numbers, cap versus discount, the waterfall either side of conversion). 2,378 pgTAP checks, 261 app tests, typecheck, lint (22 old warnings), build and `check:fit` pass; Options and Modeller checked in the browser with exercise, convert and save tried.
 
 ## Crew phases (20–24, started 9 Nov 2026)
 
