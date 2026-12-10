@@ -433,3 +433,18 @@ Decisions taken while writing `docs/CREW-PHASES.md` from `docs/CREW.md`. Approve
 
 ## D114. "Waiting for you" on the roster counts approvals
 - **Chosen:** Sol's line counts the pending approvals from the crew's runs, the same unit as each card's "Waiting for you · 3", not the number of agents waiting.
+
+## D115. Equity history is insert-only once recorded (Phase 25)
+- **Chosen:** `equity_events` start as drafts, which founders can delete. `record_equity_events` records a batch at once after checking that nobody would hold fewer than zero shares of any class at the end of any day. A trigger refuses any update or delete of a recorded row unless it arrives from a foreign-key cascade (deleting the company), so even the table owner can't edit history. A mistake is corrected with a reversal that takes the original's date: the error vanishes from every "as at" view and both rows stay in the history. The cap table is always computed from events (`cap_table_as_at`; `src/lib/equity.ts` in the app), never stored.
+- **Why:** the same reasoning as the credit ledger (D15): an auditable history, and "as at any date" for free. A cap table that can be silently edited is worthless in diligence.
+- **Change it:** never allow updates; add new event kinds (subdivision, conversion) in Phase 26 by extending `private.equity_deltas` and `equityDeltas` together.
+
+## D116. Only founders see the cap table
+- **Chosen:** share classes, stakeholders and equity events are readable and writable by the company's founders only. Teammates, viewers, mentors and admins can't read them, and `cap_table_as_at` refuses them (the service role may call it, for agents later). The Equity tab tells non-founders why it's empty.
+- **Why:** holdings are personal and commercially sensitive. Mentors and university TTOs get scoped views in Phase 30, not the raw table.
+
+## D117. SH01 deadlines come from recorded allotments
+- **Chosen:** recording an allotment adds a statutory "File SH01 (return of allotment) …" item to Stay legal, due one calendar month after the allotment date (clamped to the month's end), one per date for that company. Subscriber shares taken on incorporation (`on_incorporation`) get none: they're in the IN01 statement of capital. The deadline is from memory of the Companies Act 2006 s555 rule as of mid-2026; verify before launch (docs/CAP-TABLE-DATA-ROOM.md section 7).
+
+## D118. Numbers in equity
+- **Chosen:** share counts are `bigint` (numbers in the app, safe to 2^53); prices and nominal values are pence in `numeric(24, 8)`, so a £0.0001 nominal is 0.01. The app enters prices in pounds per share and converts. Percentages are display-only.
