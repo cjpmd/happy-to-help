@@ -946,6 +946,92 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
     },
     [sb, call, db],
   );
+  // Spinouts (Phase 30).
+  const saveSpinoutTerms = useCallback<Ctx["saveSpinoutTerms"]>(
+    async (cid, t) =>
+      (await call(
+        () =>
+          sb.rpc("save_spinout_terms", {
+            p_company: cid,
+            p_institution: t.institution_id,
+            p_university_stakeholder: t.university_stakeholder_id,
+            p_sector: t.sector,
+            p_ip_arrangement: t.ip_arrangement,
+            p_ip_document_title: t.ip_document_title,
+            p_equity_pct_agreed: t.equity_pct_agreed,
+            p_anti_dilution_until_pence: t.anti_dilution_until_pence,
+            p_royalty_pct: t.royalty_pct,
+            p_consent_matters: t.consent_matters,
+            p_tto_contact: t.tto_contact,
+            p_status: t.status,
+          }),
+        ["spinouts"],
+      )) !== false,
+    [sb, call],
+  );
+  const requestSpinoutConsent = useCallback<Ctx["requestSpinoutConsent"]>(
+    async (cid, matter, detail) =>
+      (await call(
+        () =>
+          sb.rpc("request_spinout_consent", { p_company: cid, p_matter: matter, p_detail: detail }),
+        ["spinouts", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const decideSpinoutConsent = useCallback<Ctx["decideSpinoutConsent"]>(
+    async (id, decision, note = "") =>
+      (await call(
+        () =>
+          sb.rpc("decide_spinout_consent", { p_consent: id, p_decision: decision, p_note: note }),
+        ["spinouts", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const setInstitutionSharing = useCallback<Ctx["setInstitutionSharing"]>(
+    async (cid, inst, share) =>
+      (await call(
+        () =>
+          sb.rpc("set_institution_sharing", {
+            p_company: cid,
+            p_institution: inst,
+            p_share_raised: share,
+          }),
+        ["spinouts"],
+      )) !== false,
+    [sb, call],
+  );
+  const loadSpinoutSummary = useCallback<Ctx["loadSpinoutSummary"]>(
+    async (cid) => {
+      const { data, error } = await sb.rpc("spinout_cap_summary", { p_company: cid });
+      if (error || !data?.[0]) return null;
+      const r = data[0];
+      return {
+        ...r,
+        issued: Number(r.issued),
+        university_shares: Number(r.university_shares),
+        university_pct: r.university_pct === null ? null : Number(r.university_pct),
+        founders_pct: r.founders_pct === null ? null : Number(r.founders_pct),
+        others_pct: r.others_pct === null ? null : Number(r.others_pct),
+        equity_pct_agreed: r.equity_pct_agreed === null ? null : Number(r.equity_pct_agreed),
+        raised_gbp: Number(r.raised_gbp),
+      };
+    },
+    [sb],
+  );
+  const loadPortfolio = useCallback<Ctx["loadPortfolio"]>(
+    async (inst) => {
+      const { data, error } = await sb.rpc("institution_portfolio", { p_institution: inst });
+      if (error) {
+        toast.error(error.message);
+        return null;
+      }
+      return (data ?? []).map((r) => ({
+        ...r,
+        raised_gbp: r.raised_gbp === null ? null : Number(r.raised_gbp),
+      }));
+    },
+    [sb],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) =>
       (await call(() => sb.rpc("add_mock_phone_number", { p_company: cid }), ["capture2"])) !==
@@ -1467,6 +1553,12 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       updateTaxRelief,
       markEmiNotified,
       draftBoardMinutes,
+      saveSpinoutTerms,
+      requestSpinoutConsent,
+      decideSpinoutConsent,
+      setInstitutionSharing,
+      loadSpinoutSummary,
+      loadPortfolio,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1574,6 +1666,12 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       updateTaxRelief,
       markEmiNotified,
       draftBoardMinutes,
+      saveSpinoutTerms,
+      requestSpinoutConsent,
+      decideSpinoutConsent,
+      setInstitutionSharing,
+      loadSpinoutSummary,
+      loadPortfolio,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

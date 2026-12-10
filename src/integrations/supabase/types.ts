@@ -1947,6 +1947,7 @@ export type Database = {
           default_credit_cap: number;
           id: string;
           institution: string;
+          institution_id: string | null;
           join_code: string | null;
           name: string;
         };
@@ -1957,6 +1958,7 @@ export type Database = {
           default_credit_cap?: number;
           id?: string;
           institution: string;
+          institution_id?: string | null;
           join_code?: string | null;
           name: string;
         };
@@ -1966,10 +1968,19 @@ export type Database = {
           default_credit_cap?: number;
           id?: string;
           institution?: string;
+          institution_id?: string | null;
           join_code?: string | null;
           name?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "cohorts_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       commitments: {
         Row: {
@@ -3661,6 +3672,105 @@ export type Database = {
           },
         ];
       };
+      institution_members: {
+        Row: {
+          created_at: string;
+          institution_id: string;
+          role: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          institution_id: string;
+          role: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          institution_id?: string;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "institution_members_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "institution_members_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      institution_sharing: {
+        Row: {
+          company_id: string;
+          institution_id: string;
+          share_raised: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          institution_id: string;
+          share_raised?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          institution_id?: string;
+          share_raised?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "institution_sharing_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "institution_sharing_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      institutions: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          name: string;
+          tto_email: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          name: string;
+          tto_email?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          tto_email?: string;
+        };
+        Relationships: [];
+      };
       instruments: {
         Row: {
           company_id: string;
@@ -4988,6 +5098,149 @@ export type Database = {
           },
         ];
       };
+      spinout_consents: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          detail: string;
+          id: string;
+          institution_id: string;
+          matter: string;
+          note: string;
+          requested_by: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          detail?: string;
+          id?: string;
+          institution_id: string;
+          matter: string;
+          note?: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          detail?: string;
+          id?: string;
+          institution_id?: string;
+          matter?: string;
+          note?: string;
+          requested_by?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "spinout_consents_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "spinout_consents_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "spinout_consents_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "spinout_consents_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      spinout_terms: {
+        Row: {
+          anti_dilution_until_pence: number | null;
+          company_id: string;
+          consent_matters: string[];
+          equity_pct_agreed: number | null;
+          institution_id: string;
+          ip_arrangement: string;
+          ip_document_title: string;
+          royalty_pct: number | null;
+          sector: string;
+          status: string;
+          tto_contact: string;
+          university_stakeholder_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anti_dilution_until_pence?: number | null;
+          company_id: string;
+          consent_matters?: string[];
+          equity_pct_agreed?: number | null;
+          institution_id: string;
+          ip_arrangement?: string;
+          ip_document_title?: string;
+          royalty_pct?: number | null;
+          sector?: string;
+          status?: string;
+          tto_contact?: string;
+          university_stakeholder_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          anti_dilution_until_pence?: number | null;
+          company_id?: string;
+          consent_matters?: string[];
+          equity_pct_agreed?: number | null;
+          institution_id?: string;
+          ip_arrangement?: string;
+          ip_document_title?: string;
+          royalty_pct?: number | null;
+          sector?: string;
+          status?: string;
+          tto_contact?: string;
+          university_stakeholder_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "spinout_terms_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: true;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "spinout_terms_institution_id_fkey";
+            columns: ["institution_id"];
+            isOneToOne: false;
+            referencedRelation: "institutions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "spinout_terms_university_stakeholder_id_fkey";
+            columns: ["university_stakeholder_id"];
+            isOneToOne: false;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       stage_gates: {
         Row: {
           approved_at: string | null;
@@ -5893,6 +6146,10 @@ export type Database = {
         };
         Returns: string;
       };
+      add_institution_member: {
+        Args: { p_email: string; p_institution: string; p_role: string };
+        Returns: undefined;
+      };
       add_instrument: {
         Args: {
           p_class?: string | null;
@@ -6041,6 +6298,10 @@ export type Database = {
           runs: number;
         }[];
       };
+      create_institution: {
+        Args: { p_kind?: string; p_name: string; p_tto_email?: string };
+        Returns: string;
+      };
       create_option_scheme: {
         Args: {
           p_class: string;
@@ -6159,6 +6420,10 @@ export type Database = {
         Args: { p_changes?: Json; p_decision: string; p_file_sensitive?: boolean; p_item: string };
         Returns: Json;
       };
+      decide_spinout_consent: {
+        Args: { p_consent: string; p_decision: string; p_note?: string };
+        Returns: undefined;
+      };
       delete_bot: { Args: { p_bot: string }; Returns: undefined };
       delete_equity_draft: { Args: { p_event: string }; Returns: undefined };
       delete_round_scenario: { Args: { p_scenario: string }; Returns: undefined };
@@ -6234,6 +6499,21 @@ export type Database = {
       import_contacts_checked: {
         Args: { p_company: string; p_rows: Json; p_soft_opt_in_confirmed?: boolean };
         Returns: Json;
+      };
+      institution_portfolio: {
+        Args: { p_institution: string };
+        Returns: {
+          cohort: string | null;
+          company_id: string;
+          entry_path: string;
+          last_activity: string | null;
+          name: string;
+          pending_consents: number;
+          raised_gbp: number | null;
+          spinout: boolean;
+          stage: string;
+          team_size: number;
+        }[];
       };
       join_cohort: { Args: { p_code: string; p_company: string }; Returns: string };
       lapse_options: {
@@ -6326,6 +6606,10 @@ export type Database = {
         Returns: string;
       };
       request_feedback: { Args: { p_contact: string; p_origin: string }; Returns: string };
+      request_spinout_consent: {
+        Args: { p_company: string; p_detail: string; p_matter: string };
+        Returns: string;
+      };
       reserve_credits: {
         Args: { p_amount: number; p_company: string; p_note?: string; p_run: string };
         Returns: number;
@@ -6346,6 +6630,23 @@ export type Database = {
         Args: { p_company: string; p_inputs: Json; p_name: string };
         Returns: string;
       };
+      save_spinout_terms: {
+        Args: {
+          p_anti_dilution_until_pence: number | null;
+          p_company: string;
+          p_consent_matters: string[];
+          p_equity_pct_agreed: number | null;
+          p_institution: string;
+          p_ip_arrangement: string;
+          p_ip_document_title: string;
+          p_royalty_pct: number | null;
+          p_sector: string;
+          p_status: string;
+          p_tto_contact: string;
+          p_university_stakeholder: string | null;
+        };
+        Returns: undefined;
+      };
       save_stakeholder: {
         Args: {
           p_company: string;
@@ -6364,6 +6665,10 @@ export type Database = {
       };
       save_voice_profile: { Args: { p_company: string; p_profile: Json }; Returns: string };
       set_idea_status: { Args: { p_idea: string; p_status: string }; Returns: undefined };
+      set_institution_sharing: {
+        Args: { p_company: string; p_institution: string; p_share_raised: boolean };
+        Returns: undefined;
+      };
       set_integration: {
         Args: { p_company: string; p_config?: Json; p_enabled: boolean; p_provider: string };
         Returns: undefined;
@@ -6387,6 +6692,19 @@ export type Database = {
         Returns: number;
       };
       share_extracted_item: { Args: { p_item: string; p_shared: boolean }; Returns: undefined };
+      spinout_cap_summary: {
+        Args: { p_company: string };
+        Returns: {
+          anti_dilution_active: boolean;
+          equity_pct_agreed: number | null;
+          founders_pct: number | null;
+          issued: number;
+          others_pct: number | null;
+          raised_gbp: number;
+          university_pct: number | null;
+          university_shares: number;
+        }[];
+      };
       start_auto_mode: {
         Args: { p_cap_credits: number; p_company: string; p_hours: number };
         Returns: string;
