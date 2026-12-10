@@ -69,7 +69,7 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 | 25 | Cap table core | `phase-25-cap-table` | Done (awaiting review) |
 | 26 | Options, convertibles and modelling | `phase-26-equity-modelling` | Done (awaiting review) |
 | 27–28 | Data room | — | Paused by the owner |
-| 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | To do |
+| 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | Done (awaiting review) |
 | 30 | Spinout mode and institutions | `phase-30-spinouts` | To do |
 | 31 | co-fndr links | `phase-31-cofndr-links` | To do |
 | — | Social and ads hub with an AI assistant (monthly AI allowance, Meta and Google Ads adapters flagged off) | to be planned after 31 | To do |
@@ -86,6 +86,13 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 - **Migration:** `20261212100000_equity_modelling.sql`: `option_schemes`, `option_grants` (vesting, acceleration, lapses), `instruments` (ASAs, loan notes, warrants), `round_scenarios`, founders-only RLS, and `equity_events.option_grant_id` / `instrument_id`. RPCs: `create_option_scheme`, `resize_option_pool` (never below what's granted), `grant_options` (from the pool; EMI grants put their HMRC deadline on Stay legal), `lapse_options`, `exercise_options` and `convert_instrument` (both add linked allotment drafts, D119), `add_instrument`, `end_instrument`, `save_round_scenario`, `delete_round_scenario`. The seed adds StudyBuddy's Staff EMI scheme with Priya's grant and a £25k ASA from Launch Tayside Fund.
 - **App:** Raise gets **Options** (fully diluted readouts, schemes and pool sizes, grants with vesting today, exercise and lapse, convertibles and warrants with convert/repaid/lapsed and a longstop warning, fully diluted by holder) and **Modeller** (a priced round with the pool shuffle and ASA conversion, before/after table, saved scenarios, and an exit waterfall with preferences), D120. Logic in `src/lib/equityModel.ts`, mirrored in both stores.
 - **Tests:** `27_equity_modelling.test.sql` (pool limits, EMI deadline and tax-year edge, lapses, exercises and conversions as linked drafts, once only, founders only); `src/test/equityModel.test.ts` (vesting, fully diluted, the round with worked numbers, cap versus discount, the waterfall either side of conversion). 2,378 pgTAP checks, 261 app tests, typecheck, lint (22 old warnings), build and `check:fit` pass; Options and Modeller checked in the browser with exercise, convert and save tried.
+
+### Phase 29 (finished 10 Dec 2026, equity parts only)
+
+- **Migration:** `20261213100000_readiness.sql`: `relief_limits` (D121), `company_tax_relief` (advance assurance, scheme, trading date, knowledge-intensive; founders only), `update_tax_relief`, `mark_emi_notified` (ticks off the HMRC deadline), `save_equity_document`, a trigger that adds the SEIS1/EIS1 reminder, and `equity_readiness` (D122). Ada switched on: catalogue, existing agents, the `investor_readiness` job type (D123).
+- **Agent service:** `investor_readiness` job, `get_readiness_facts` and `save_readiness_report` tools, `skills/investor-readiness`, `prompts/ada.md`, and the mock runtime writes the report from `readinessReport`. The DB-backed test in `test/skills.test.ts` is written but not run here (D110).
+- **App:** Raise → **Readiness**: the score, each check with its fix (draft minutes for a date, mark an EMI grant notified, links to Stay legal, holders and convertibles), SEIS/EIS meters against the limits with sources and check dates, the advance assurance form, and "Ask Ada for a report". `src/lib/readiness.ts` holds the checks, board minutes and report; `crewCatalogue.ts` regenerated.
+- **Tests:** `28_readiness.test.sql` (24 checks); `src/test/readiness.test.ts` (7). 2,424 pgTAP checks, 268 app tests, 30 runnable agent-service tests, both typechecks, lint (22 old warnings), build and `check:fit` pass. Tried in the browser: drafting minutes and marking a grant notified take the demo from 6 to 8 of 9.
 
 ## Crew phases (20–24, started 9 Nov 2026)
 
