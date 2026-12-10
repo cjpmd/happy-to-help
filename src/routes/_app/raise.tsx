@@ -5,6 +5,7 @@ import { pageHead } from "@/lib/seo";
 import { DocumentsPage } from "@/components/mission/WorkspacePages";
 import { RouteTabs } from "@/components/mission/RouteTabs";
 import { EquityPage } from "@/components/mission/Equity";
+import { ModellerPage, OptionsPage } from "@/components/mission/EquityPlanning";
 import { InvestorUpdateButton } from "@/components/mission/SkillButtons";
 import { fmtDate } from "@/lib/format";
 import type { InvestorStage } from "@/lib/types";
@@ -17,14 +18,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type RaiseTab = "pipeline" | "equity";
-const RAISE_TABS: RaiseTab[] = ["pipeline", "equity"];
+type RaiseTab = "pipeline" | "equity" | "options" | "modeller";
+const RAISE_TABS: RaiseTab[] = ["pipeline", "equity", "options", "modeller"];
 
 export const Route = createFileRoute("/_app/raise")({
   head: () => pageHead("Raise", "Investor pipeline, grants, competitions and your cap table."),
-  // ?tab=equity; the pipeline has no param.
-  validateSearch: (search: Record<string, unknown>): { tab?: "equity" } =>
-    search["tab"] === "equity" ? { tab: "equity" } : {},
+  // ?tab=equity|options|modeller; the pipeline has no param.
+  validateSearch: (search: Record<string, unknown>): { tab?: Exclude<RaiseTab, "pipeline"> } =>
+    RAISE_TABS.includes(search["tab"] as RaiseTab) && search["tab"] !== "pipeline"
+      ? { tab: search["tab"] as Exclude<RaiseTab, "pipeline"> }
+      : {},
   component: Raise,
 });
 
@@ -56,6 +59,8 @@ function Raise() {
         tabs={[
           { value: "pipeline", label: "Pipeline", content: <Pipeline /> },
           { value: "equity", label: "Equity", content: <EquityPage /> },
+          { value: "options", label: "Options", content: <OptionsPage /> },
+          { value: "modeller", label: "Modeller", content: <ModellerPage /> },
         ]}
       />
     </div>
