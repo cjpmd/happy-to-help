@@ -329,6 +329,18 @@ export const loaders = {
       })) as DB["ad_campaigns"],
     };
   },
+  equity: async (sb) => {
+    const [classes, holders, events] = await Promise.all([
+      sb.from("share_classes").select("*").order("seniority", { ascending: false }),
+      sb.from("stakeholders").select("*").order("name"),
+      sb.from("equity_events").select("*").order("effective_date").order("created_at"),
+    ]);
+    return {
+      share_classes: must(classes, "share classes").map(M.mapShareClass),
+      stakeholders: must(holders, "stakeholders").map(M.mapStakeholder),
+      equity_events: must(events, "equity events").map(M.mapEquityEvent),
+    };
+  },
   capture2: async (sb) => {
     const [conns, events, numbers, calls] = await Promise.all([
       sb
@@ -486,6 +498,9 @@ export const TABLE_GROUPS: Partial<Record<keyof Database["public"]["Tables"], Gr
   agent_autonomy: "crew",
   calendar_events: "capture2",
   ad_campaigns: "campaigns",
+  share_classes: "equity",
+  stakeholders: "equity",
+  equity_events: "equity",
   call_sessions: "capture2",
 };
 
@@ -561,6 +576,9 @@ export function emptyDb(): DB {
     phone_numbers: [],
     call_sessions: [],
     ad_campaigns: [],
+    share_classes: [],
+    stakeholders: [],
+    equity_events: [],
     routines: [],
     documents: [],
     media: [],

@@ -5,6 +5,7 @@ import { demoInboxItems } from "./demoInbox";
 import { demoFeedback, harbourHeard } from "./demoListening";
 import { DEMO_BOT_TEMPLATES } from "./demoBots";
 import { attributeRuns, seedAgents } from "./crew";
+import { demoEquity } from "./equity";
 import { ACTION_TYPES, CREW_CATALOGUE, STARTER_CREW } from "./crewCatalogue";
 import { defaultPolicies, defaultSettings, defaultVoice } from "./voicePolicy";
 import { businessDefaults, isLayout, workspaceSeed, type LayoutItem } from "./workspace";
@@ -16,6 +17,7 @@ export function demoDb(): DB {
     seedAgents(c.id, STARTER_CREW, CREW_CATALOGUE, ACTION_TYPES),
   );
   const agents = crew.flatMap((x) => x.agents);
+  const equity = demoEquity(seed.NOW);
   return {
     ...withHarbour(workspaceSeed(seed.companies, seed.tasks)),
     profiles: seed.profiles,
@@ -35,7 +37,7 @@ export function demoDb(): DB {
     company_members: seed.company_members,
     evidence_items: seed.evidence_items,
     social_posts: seed.social_posts,
-    compliance_items: seed.compliance_items,
+    compliance_items: [...seed.compliance_items, ...equity.compliance_items],
     metrics_daily: seed.metrics_daily,
     contacts: seed.contacts,
     grants: seed.grants,
@@ -79,6 +81,9 @@ export function demoDb(): DB {
     phone_numbers: [],
     call_sessions: [],
     ad_campaigns: [],
+    share_classes: equity.share_classes,
+    stakeholders: equity.stakeholders,
+    equity_events: equity.equity_events,
   };
 }
 

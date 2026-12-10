@@ -11,6 +11,7 @@ import type * as L from "./links";
 import type { Metric } from "./campaigns";
 import type * as B from "./bots";
 import type * as C from "./crew";
+import type * as E from "./equity";
 
 /**
  * The app's data, shaped like the Supabase tables. Two providers fill it: the demo store
@@ -89,6 +90,10 @@ export type DB = WorkspaceDB & {
   call_sessions: CallSession[];
   /** Phase 19: paid ads launched from campaigns. */
   ad_campaigns: AdCampaign[];
+  /** Phase 25: the cap table (founders only). */
+  share_classes: E.ShareClass[];
+  stakeholders: E.Stakeholder[];
+  equity_events: E.EquityEvent[];
   /** Phase 14: every message that came in, and what Sol did with it. */
   inbox_items: InboxItem[];
   /** Phase 8: Auto Mode sessions, what Sol does on its own, and the morning briefs. */
@@ -500,6 +505,18 @@ export interface Ctx {
       paused?: boolean;
     },
   ) => Promise<boolean>;
+  /**
+   * The cap table (Phase 25), founders only. Events start as drafts; recording checks that
+   * nobody holds fewer than zero shares, and a recorded event is only ever reversed.
+   */
+  createShareClass: (companyId: string, c: E.NewShareClass) => Promise<string | null>;
+  saveStakeholder: (companyId: string, s: E.StakeholderInput) => Promise<string | null>;
+  addEquityDraft: (companyId: string, e: E.NewEquityEvent) => Promise<boolean>;
+  deleteEquityDraft: (id: string) => Promise<boolean>;
+  recordEquityEvents: (companyId: string, ids: string[]) => Promise<boolean>;
+  reverseEquityEvent: (id: string, reason: string) => Promise<boolean>;
+  /** Resolves to how many drafts were added, or null. */
+  importCapTable: (companyId: string, rows: E.CapTableRow[]) => Promise<number | null>;
   /** The notetaker (Phase 18): calendars, and which meetings Sol joins. */
   connectCalendar: (
     companyId: string,

@@ -21,6 +21,7 @@ import { defaultPreferences, defaultSharing, isLayout } from "../workspace";
 import type * as V from "../voicePolicy";
 import type * as K from "../capture";
 import type * as L from "../links";
+import type * as E from "../equity";
 
 type Row<K extends keyof Database["public"]["Tables"]> = Tables<K>;
 
@@ -637,5 +638,56 @@ export function mapAutonomy(a: Row<"agent_autonomy">): C.AgentAutonomy {
     hold_reason: a.hold_reason,
     held_at: a.held_at,
     release_requested_at: a.release_requested_at,
+  };
+}
+
+// The cap table (Phase 25). Numeric columns can arrive as strings; share counts are bigint.
+export function mapShareClass(c: Row<"share_classes">): E.ShareClass {
+  return {
+    id: c.id,
+    company_id: c.company_id,
+    name: c.name,
+    nominal_value_pence: Number(c.nominal_value_pence),
+    votes_per_share: Number(c.votes_per_share),
+    liquidation_pref_multiple: Number(c.liquidation_pref_multiple),
+    participating: c.participating,
+    seniority: c.seniority,
+    created_at: c.created_at,
+  };
+}
+
+export function mapStakeholder(s: Row<"stakeholders">): E.Stakeholder {
+  return {
+    id: s.id,
+    company_id: s.company_id,
+    kind: s.kind as E.StakeholderKind,
+    name: s.name,
+    email: s.email,
+    is_founder: s.is_founder,
+    is_employee: s.is_employee,
+    created_at: s.created_at,
+  };
+}
+
+export function mapEquityEvent(e: Row<"equity_events">): E.EquityEvent {
+  return {
+    id: e.id,
+    company_id: e.company_id,
+    kind: e.kind as E.EquityKind,
+    effective_date: e.effective_date,
+    share_class_id: e.share_class_id,
+    from_stakeholder_id: e.from_stakeholder_id,
+    to_stakeholder_id: e.to_stakeholder_id,
+    quantity: Number(e.quantity),
+    price_per_share_pence:
+      e.price_per_share_pence === null ? null : Number(e.price_per_share_pence),
+    tax_relief: e.tax_relief as E.TaxRelief,
+    on_incorporation: e.on_incorporation,
+    note: e.note,
+    reverses_event_id: e.reverses_event_id,
+    status: e.status as E.EquityEvent["status"],
+    compliance_item_id: e.compliance_item_id,
+    recorded_at: e.recorded_at,
+    created_at: e.created_at,
   };
 }
