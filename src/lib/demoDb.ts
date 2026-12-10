@@ -7,6 +7,7 @@ import { DEMO_BOT_TEMPLATES } from "./demoBots";
 import { attributeRuns, seedAgents } from "./crew";
 import { demoEquity } from "./equity";
 import { demoEquityModel } from "./equityModel";
+import { RELIEF_LIMITS } from "./readiness";
 import { ACTION_TYPES, CREW_CATALOGUE, STARTER_CREW } from "./crewCatalogue";
 import { defaultPolicies, defaultSettings, defaultVoice } from "./voicePolicy";
 import { businessDefaults, isLayout, workspaceSeed, type LayoutItem } from "./workspace";
@@ -94,6 +95,19 @@ export function demoDb(): DB {
     option_grants: model.option_grants,
     instruments: model.instruments,
     round_scenarios: model.round_scenarios,
+    company_tax_relief: [
+      {
+        company_id: "c1",
+        advance_assurance: "applied",
+        scheme: "both",
+        reference: "",
+        applied_on: "2026-10-02",
+        decided_on: null,
+        trade_started_on: "2026-09-22",
+        knowledge_intensive: false,
+      },
+    ],
+    relief_limits: RELIEF_LIMITS,
   };
 }
 

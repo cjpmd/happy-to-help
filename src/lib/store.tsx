@@ -58,6 +58,7 @@ import {
   demoSaveScenario,
   type ModelTables,
 } from "./equityModel";
+import { minutesFor } from "./readiness";
 import {
   demoAddPhoneNumber,
   demoConnectCalendar,
@@ -1248,6 +1249,74 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       ) !== null,
     [db, modelChange],
   );
+  // Investor readiness (Phase 29).
+  const updateTaxRelief = useCallback<Ctx["updateTaxRelief"]>(
+    async (cid, r) => {
+      if (!isFounder(cid)) return false;
+      setDb((d) => ({
+        ...d,
+        company_tax_relief: [
+          ...d.company_tax_relief.filter((x) => x.company_id !== cid),
+          { ...r, company_id: cid, reference: r.reference.trim().slice(0, 100) },
+        ],
+      }));
+      return true;
+    },
+    [isFounder],
+  );
+  const markEmiNotified = useCallback<Ctx["markEmiNotified"]>(
+    async (id, date) => {
+      const g = db.option_grants.find((x) => x.id === id);
+      if (!g || !isFounder(g.company_id)) return false;
+      if (!date || date < g.grant_date || date > new Date().toISOString().slice(0, 10)) {
+        toast.error("The date must be between the grant and today");
+        return false;
+      }
+      setDb((d) => ({
+        ...d,
+        option_grants: d.option_grants.map((x) =>
+          x.id === id ? { ...x, hmrc_notified_on: date } : x,
+        ),
+        compliance_items: d.compliance_items.map((c) =>
+          c.id === g.compliance_item_id ? { ...c, status: "done" as const } : c,
+        ),
+      }));
+      return true;
+    },
+    [db, isFounder],
+  );
+  const draftBoardMinutes = useCallback<Ctx["draftBoardMinutes"]>(
+    async (cid, date) => {
+      if (!isFounder(cid)) return false;
+      const doc = minutesFor(db, cid, date);
+      if (!doc) {
+        toast.error("There's no recorded allotment on that date");
+        return false;
+      }
+      setDb((d) => {
+        const existing = d.documents.find((x) => x.company_id === cid && x.title === doc.title);
+        const version = {
+          version: (existing?.versions.at(-1)?.version ?? 0) + 1,
+          content: doc.content,
+          date: new Date().toISOString(),
+        };
+        return {
+          ...d,
+          documents: existing
+            ? d.documents.map((x) =>
+                x.id === existing.id ? { ...x, versions: [...x.versions, version] } : x,
+              )
+            : [
+                ...d.documents,
+                { id: uid("doc"), company_id: cid, title: doc.title, versions: [version] },
+              ],
+        };
+      });
+      toast.success(`${doc.title} drafted in Documents.`);
+      return true;
+    },
+    [db, isFounder],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) => {
       if (!isFounder(cid)) return false;
@@ -1793,6 +1862,9 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       endInstrument,
       saveRoundScenario,
       deleteRoundScenario,
+      updateTaxRelief,
+      markEmiNotified,
+      draftBoardMinutes,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1891,6 +1963,9 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       endInstrument,
       saveRoundScenario,
       deleteRoundScenario,
+      updateTaxRelief,
+      markEmiNotified,
+      draftBoardMinutes,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

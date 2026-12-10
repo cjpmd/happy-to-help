@@ -13,6 +13,7 @@ import type * as B from "./bots";
 import type * as C from "./crew";
 import type * as E from "./equity";
 import type * as EM from "./equityModel";
+import type * as R from "./readiness";
 
 /**
  * The app's data, shaped like the Supabase tables. Two providers fill it: the demo store
@@ -100,6 +101,9 @@ export type DB = WorkspaceDB & {
   option_grants: EM.OptionGrant[];
   instruments: EM.Instrument[];
   round_scenarios: EM.RoundScenario[];
+  /** Phase 29: SEIS/EIS advance assurance (founders only) and the statutory limits (config). */
+  company_tax_relief: R.TaxRelief[];
+  relief_limits: R.ReliefLimit[];
   /** Phase 14: every message that came in, and what Sol did with it. */
   inbox_items: InboxItem[];
   /** Phase 8: Auto Mode sessions, what Sol does on its own, and the morning briefs. */
@@ -550,6 +554,11 @@ export interface Ctx {
   endInstrument: (id: string, status: EM.Instrument["status"]) => Promise<boolean>;
   saveRoundScenario: (companyId: string, name: string, inputs: EM.RoundInputs) => Promise<boolean>;
   deleteRoundScenario: (id: string) => Promise<boolean>;
+  /** Investor readiness (Phase 29), founders only. */
+  updateTaxRelief: (companyId: string, r: Omit<R.TaxRelief, "company_id">) => Promise<boolean>;
+  markEmiNotified: (grantId: string, date: string) => Promise<boolean>;
+  /** Drafts board minutes for the day's recorded allotments into Documents. */
+  draftBoardMinutes: (companyId: string, date: string) => Promise<boolean>;
   /** The notetaker (Phase 18): calendars, and which meetings Sol joins. */
   connectCalendar: (
     companyId: string,
@@ -774,6 +783,7 @@ export const WORK_KINDS = {
   investor: "investor_update",
   evidence: "evidence_plan",
   campaign: "campaign_plan",
+  readiness: "investor_readiness",
 } as const;
 export type WorkKind = keyof typeof WORK_KINDS;
 
@@ -794,6 +804,7 @@ export function demoJobTypes(): JobType[] {
     investor: 60,
     evidence: 40,
     campaign: 80,
+    readiness: 60,
   };
   return (Object.keys(WORK_KINDS) as WorkKind[]).map((k) => ({
     job_type: WORK_KINDS[k],

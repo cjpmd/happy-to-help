@@ -2265,6 +2265,51 @@ export type Database = {
           },
         ];
       };
+      company_tax_relief: {
+        Row: {
+          advance_assurance: string;
+          applied_on: string | null;
+          company_id: string;
+          decided_on: string | null;
+          knowledge_intensive: boolean;
+          reference: string;
+          scheme: string;
+          trade_started_on: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          advance_assurance?: string;
+          applied_on?: string | null;
+          company_id: string;
+          decided_on?: string | null;
+          knowledge_intensive?: boolean;
+          reference?: string;
+          scheme?: string;
+          trade_started_on?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          advance_assurance?: string;
+          applied_on?: string | null;
+          company_id?: string;
+          decided_on?: string | null;
+          knowledge_intensive?: boolean;
+          reference?: string;
+          scheme?: string;
+          trade_started_on?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "company_tax_relief_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: true;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       compliance_items: {
         Row: {
           category: string;
@@ -4527,6 +4572,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      relief_limits: {
+        Row: {
+          key: string;
+          label: string;
+          source: string;
+          unit: string;
+          value: number;
+          verified_on: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: string;
+          label: string;
+          source?: string;
+          unit: string;
+          value: number;
+          verified_on?: string | null;
+        };
+        Update: {
+          key?: string;
+          label?: string;
+          source?: string;
+          unit?: string;
+          value?: number;
+          verified_on?: string | null;
+        };
+        Relationships: [];
+      };
       response_policies: {
         Row: {
           category: string;
@@ -6106,6 +6179,10 @@ export type Database = {
         };
         Returns: string;
       };
+      equity_readiness: {
+        Args: { p_company: string };
+        Returns: { detail: string; key: string; ok: boolean; title: string }[];
+      };
       exercise_options: {
         Args: { p_date: string; p_grant: string; p_quantity: number };
         Returns: string;
@@ -6163,6 +6240,7 @@ export type Database = {
         Args: { p_date: string; p_grant: string; p_quantity: number; p_reason: string };
         Returns: undefined;
       };
+      mark_emi_notified: { Args: { p_date: string; p_grant: string }; Returns: undefined };
       minutes_estimate: { Args: { p_duration_seconds: number; p_source: string }; Returns: number };
       minutes_left_today: { Args: { p_company: string }; Returns: number };
       pause_ad: { Args: { p_ad: string }; Returns: undefined };
@@ -6254,6 +6332,10 @@ export type Database = {
       };
       resize_option_pool: { Args: { p_pool_size: number; p_scheme: string }; Returns: undefined };
       reverse_equity_event: { Args: { p_event: string; p_reason: string }; Returns: string };
+      save_equity_document: {
+        Args: { p_company: string; p_content: string; p_title: string };
+        Returns: number;
+      };
       save_extraction: {
         Args: { p_capture: string; p_items: Json; p_run: string };
         Returns: number;
@@ -6379,6 +6461,19 @@ export type Database = {
           p_disclosure_text?: string;
           p_inbox_daily_cap?: number;
           p_mark_reviewed?: boolean;
+        };
+        Returns: undefined;
+      };
+      update_tax_relief: {
+        Args: {
+          p_advance_assurance: string;
+          p_applied_on?: string | null;
+          p_company: string;
+          p_decided_on?: string | null;
+          p_knowledge_intensive?: boolean;
+          p_reference?: string;
+          p_scheme: string;
+          p_trade_started_on?: string | null;
         };
         Returns: undefined;
       };
