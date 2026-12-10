@@ -12,6 +12,7 @@ import type { Metric } from "./campaigns";
 import type * as B from "./bots";
 import type * as C from "./crew";
 import type * as E from "./equity";
+import type * as EM from "./equityModel";
 
 /**
  * The app's data, shaped like the Supabase tables. Two providers fill it: the demo store
@@ -94,6 +95,11 @@ export type DB = WorkspaceDB & {
   share_classes: E.ShareClass[];
   stakeholders: E.Stakeholder[];
   equity_events: E.EquityEvent[];
+  /** Phase 26: options, convertibles and saved round models (founders only). */
+  option_schemes: EM.OptionScheme[];
+  option_grants: EM.OptionGrant[];
+  instruments: EM.Instrument[];
+  round_scenarios: EM.RoundScenario[];
   /** Phase 14: every message that came in, and what Sol did with it. */
   inbox_items: InboxItem[];
   /** Phase 8: Auto Mode sessions, what Sol does on its own, and the morning briefs. */
@@ -517,6 +523,33 @@ export interface Ctx {
   reverseEquityEvent: (id: string, reason: string) => Promise<boolean>;
   /** Resolves to how many drafts were added, or null. */
   importCapTable: (companyId: string, rows: E.CapTableRow[]) => Promise<number | null>;
+  /**
+   * Options and convertibles (Phase 26), founders only. Exercises and conversions add allotment
+   * drafts linked to the grant or instrument; they change the cap table once recorded.
+   */
+  createOptionScheme: (
+    companyId: string,
+    s: { kind: EM.SchemeKind; name: string; share_class_id: string; pool_size: number },
+  ) => Promise<string | null>;
+  resizeOptionPool: (schemeId: string, size: number) => Promise<boolean>;
+  grantOptions: (g: EM.NewGrant) => Promise<boolean>;
+  lapseOptions: (
+    grantId: string,
+    quantity: number,
+    date: string,
+    reason: string,
+  ) => Promise<boolean>;
+  exerciseOptions: (grantId: string, quantity: number, date: string) => Promise<boolean>;
+  addInstrument: (companyId: string, i: EM.NewInstrument) => Promise<boolean>;
+  convertInstrument: (
+    id: string,
+    quantity: number,
+    date: string,
+    classId: string | null,
+  ) => Promise<boolean>;
+  endInstrument: (id: string, status: EM.Instrument["status"]) => Promise<boolean>;
+  saveRoundScenario: (companyId: string, name: string, inputs: EM.RoundInputs) => Promise<boolean>;
+  deleteRoundScenario: (id: string) => Promise<boolean>;
   /** The notetaker (Phase 18): calendars, and which meetings Sol joins. */
   connectCalendar: (
     companyId: string,

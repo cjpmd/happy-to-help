@@ -448,3 +448,10 @@ Decisions taken while writing `docs/CREW-PHASES.md` from `docs/CREW.md`. Approve
 
 ## D118. Numbers in equity
 - **Chosen:** share counts are `bigint` (numbers in the app, safe to 2^53); prices and nominal values are pence in `numeric(24, 8)`, so a £0.0001 nominal is 0.01. The app enters prices in pounds per share and converts. Percentages are display-only.
+
+## D119. Options and convertibles never change ownership on their own (Phase 26)
+- **Chosen:** schemes, grants and instruments are records beside the cap table. Exercising options or converting an ASA, loan note or warrant adds an allotment draft linked to its grant or instrument (`equity_events.option_grant_id`, `instrument_id`); only recording it changes who owns shares (D115). "Exercised" and "converted" are worked out from those linked allotments, never stored, so a reversal undoes them too. Lapses are recorded on the grant and return options to the pool; a pool can grow but never shrink below what's granted. An EMI grant adds a statutory "Notify HMRC …" item due 6 July after the end of the tax year (5 April) of the grant (from memory as of mid-2026; verify before launch).
+
+## D120. How the round modeller and waterfall count
+- **Chosen:** the modeller works on the fully diluted total (issued, options held, the unallocated pool and warrants). The pool top-up and converting ASAs and loan notes come out of the pre-money, so new investors get exactly their raise at the round price; a convertible converts at the lower of its discounted round price and its cap price (cap ÷ pre-round fully diluted shares), with simple interest for loan notes. The waterfall is on issued shares only: preference classes get their multiple of what was paid for their shares, most senior first and pro rata within a tier; non-participating classes convert when that pays more. Both are labelled estimates. Saved scenarios keep inputs only, so they re-run on today's cap table.
+- **Why:** this is the usual UK seed term-sheet treatment, and keeping the maths in the app (one tested module) means the demo and live show the same numbers.

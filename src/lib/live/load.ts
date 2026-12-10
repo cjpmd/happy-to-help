@@ -330,15 +330,23 @@ export const loaders = {
     };
   },
   equity: async (sb) => {
-    const [classes, holders, events] = await Promise.all([
+    const [classes, holders, events, schemes, grants, instruments, scenarios] = await Promise.all([
       sb.from("share_classes").select("*").order("seniority", { ascending: false }),
       sb.from("stakeholders").select("*").order("name"),
       sb.from("equity_events").select("*").order("effective_date").order("created_at"),
+      sb.from("option_schemes").select("*").order("created_at"),
+      sb.from("option_grants").select("*").order("grant_date"),
+      sb.from("instruments").select("*").order("issue_date"),
+      sb.from("round_scenarios").select("*").order("created_at", { ascending: false }),
     ]);
     return {
       share_classes: must(classes, "share classes").map(M.mapShareClass),
       stakeholders: must(holders, "stakeholders").map(M.mapStakeholder),
       equity_events: must(events, "equity events").map(M.mapEquityEvent),
+      option_schemes: must(schemes, "option schemes").map(M.mapOptionScheme),
+      option_grants: must(grants, "option grants").map(M.mapOptionGrant),
+      instruments: must(instruments, "instruments").map(M.mapInstrument),
+      round_scenarios: must(scenarios, "round scenarios").map(M.mapRoundScenario),
     };
   },
   capture2: async (sb) => {
@@ -501,6 +509,10 @@ export const TABLE_GROUPS: Partial<Record<keyof Database["public"]["Tables"], Gr
   share_classes: "equity",
   stakeholders: "equity",
   equity_events: "equity",
+  option_schemes: "equity",
+  option_grants: "equity",
+  instruments: "equity",
+  round_scenarios: "equity",
   call_sessions: "capture2",
 };
 
@@ -579,6 +591,10 @@ export function emptyDb(): DB {
     share_classes: [],
     stakeholders: [],
     equity_events: [],
+    option_schemes: [],
+    option_grants: [],
+    instruments: [],
+    round_scenarios: [],
     routines: [],
     documents: [],
     media: [],

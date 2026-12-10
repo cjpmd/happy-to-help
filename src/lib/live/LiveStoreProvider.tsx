@@ -763,6 +763,138 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
     },
     [sb, call],
   );
+  // Options, convertibles and scenarios (Phase 26).
+  const createOptionScheme = useCallback<Ctx["createOptionScheme"]>(
+    async (cid, s) => {
+      const id = await call(
+        () =>
+          sb.rpc("create_option_scheme", {
+            p_company: cid,
+            p_kind: s.kind,
+            p_name: s.name,
+            p_class: s.share_class_id,
+            p_pool_size: s.pool_size,
+          }),
+        ["equity"],
+      );
+      return id || null;
+    },
+    [sb, call],
+  );
+  const resizeOptionPool = useCallback<Ctx["resizeOptionPool"]>(
+    async (id, size) =>
+      (await call(
+        () => sb.rpc("resize_option_pool", { p_scheme: id, p_pool_size: size }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const grantOptions = useCallback<Ctx["grantOptions"]>(
+    async (g) =>
+      (await call(
+        () =>
+          sb.rpc("grant_options", {
+            p_scheme: g.scheme_id,
+            p_holder: g.holder_id,
+            p_quantity: g.quantity,
+            p_exercise_price_pence: g.exercise_price_pence,
+            p_grant_date: g.grant_date,
+            p_vesting_start: g.vesting_start,
+            p_cliff_months: g.cliff_months,
+            p_total_months: g.total_months,
+            p_vest_every_months: g.vest_every_months,
+            p_acceleration: g.acceleration,
+            p_note: g.note,
+          }),
+        ["equity", "compliance_items", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const lapseOptions = useCallback<Ctx["lapseOptions"]>(
+    async (id, qty, date, reason) =>
+      (await call(
+        () =>
+          sb.rpc("lapse_options", {
+            p_grant: id,
+            p_quantity: qty,
+            p_date: date,
+            p_reason: reason,
+          }),
+        ["equity", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const exerciseOptions = useCallback<Ctx["exerciseOptions"]>(
+    async (id, qty, date) =>
+      (await call(
+        () => sb.rpc("exercise_options", { p_grant: id, p_quantity: qty, p_date: date }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const addInstrument = useCallback<Ctx["addInstrument"]>(
+    async (cid, i) =>
+      (await call(
+        () =>
+          sb.rpc("add_instrument", {
+            p_company: cid,
+            p_kind: i.kind,
+            p_holder: i.holder_id,
+            p_principal_pence: i.principal_pence,
+            p_issue_date: i.issue_date,
+            p_discount_pct: i.discount_pct,
+            p_valuation_cap_pence: i.valuation_cap_pence,
+            p_interest_pct: i.interest_pct,
+            p_longstop_date: i.longstop_date,
+            p_warrant_shares: i.warrant_shares,
+            p_warrant_price_pence: i.warrant_price_pence,
+            p_class: i.share_class_id,
+            p_note: i.note,
+          }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const convertInstrument = useCallback<Ctx["convertInstrument"]>(
+    async (id, qty, date, classId) =>
+      (await call(
+        () =>
+          sb.rpc("convert_instrument", {
+            p_instrument: id,
+            p_quantity: qty,
+            p_date: date,
+            p_class: classId,
+          }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const endInstrument = useCallback<Ctx["endInstrument"]>(
+    async (id, status) =>
+      (await call(
+        () => sb.rpc("end_instrument", { p_instrument: id, p_status: status }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const saveRoundScenario = useCallback<Ctx["saveRoundScenario"]>(
+    async (cid, name, inputs) =>
+      (await call(
+        () =>
+          sb.rpc("save_round_scenario", {
+            p_company: cid,
+            p_name: name,
+            p_inputs: inputs as unknown as Json,
+          }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const deleteRoundScenario = useCallback<Ctx["deleteRoundScenario"]>(
+    async (id) =>
+      (await call(() => sb.rpc("delete_round_scenario", { p_scenario: id }), ["equity"])) !== false,
+    [sb, call],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) =>
       (await call(() => sb.rpc("add_mock_phone_number", { p_company: cid }), ["capture2"])) !==
@@ -1271,6 +1403,16 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       recordEquityEvents,
       reverseEquityEvent,
       importCapTable,
+      createOptionScheme,
+      resizeOptionPool,
+      grantOptions,
+      lapseOptions,
+      exerciseOptions,
+      addInstrument,
+      convertInstrument,
+      endInstrument,
+      saveRoundScenario,
+      deleteRoundScenario,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1365,6 +1507,16 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       recordEquityEvents,
       reverseEquityEvent,
       importCapTable,
+      createOptionScheme,
+      resizeOptionPool,
+      grantOptions,
+      lapseOptions,
+      exerciseOptions,
+      addInstrument,
+      convertInstrument,
+      endInstrument,
+      saveRoundScenario,
+      deleteRoundScenario,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

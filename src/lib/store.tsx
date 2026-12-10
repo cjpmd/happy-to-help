@@ -46,6 +46,19 @@ import {
   type EquityTables,
 } from "./equity";
 import {
+  demoAddInstrument,
+  demoConvertInstrument,
+  demoCreateScheme,
+  demoDeleteScenario,
+  demoEndInstrument,
+  demoExerciseOptions,
+  demoGrantOptions,
+  demoLapseOptions,
+  demoResizePool,
+  demoSaveScenario,
+  type ModelTables,
+} from "./equityModel";
+import {
   demoAddPhoneNumber,
   demoConnectCalendar,
   demoDisconnectCalendar,
@@ -1131,6 +1144,110 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       equityChange(cid, (t) => demoImportCapTable(t, cid, rows, eqCtx()))?.count ?? null,
     [equityChange],
   );
+  // Options, convertibles and scenarios (Phase 26): the same rules as the database's RPCs.
+  const modelChange = useCallback(
+    (
+      cid: string | undefined,
+      change: (t: ModelTables) => { db: ModelTables; id?: string } | { error: string },
+      summary?: string,
+    ): string | null => {
+      if (!cid || !isFounder(cid)) return null;
+      const r = change(db);
+      if ("error" in r) {
+        toast.error(r.error);
+        return null;
+      }
+      setDb((d) => ({
+        ...d,
+        ...r.db,
+        activity_events: summary
+          ? [
+              {
+                id: uid("ev"),
+                company_id: cid,
+                type: "raise",
+                summary,
+                created_at: new Date().toISOString(),
+              },
+              ...d.activity_events,
+            ]
+          : d.activity_events,
+      }));
+      return r.id ?? "";
+    },
+    [db, isFounder],
+  );
+  const createOptionScheme = useCallback<Ctx["createOptionScheme"]>(
+    async (cid, s) => modelChange(cid, (t) => demoCreateScheme(t, cid, s, eqCtx())) || null,
+    [modelChange],
+  );
+  const resizeOptionPool = useCallback<Ctx["resizeOptionPool"]>(
+    async (id, size) =>
+      modelChange(db.option_schemes.find((s) => s.id === id)?.company_id, (t) =>
+        demoResizePool(t, id, size),
+      ) !== null,
+    [db, modelChange],
+  );
+  const grantOptions = useCallback<Ctx["grantOptions"]>(
+    async (g) => {
+      const s = db.option_schemes.find((x) => x.id === g.scheme_id);
+      const who = db.stakeholders.find((x) => x.id === g.holder_id)?.name ?? "someone";
+      return (
+        modelChange(
+          s?.company_id,
+          (t) => demoGrantOptions(t, g, eqCtx()),
+          `Granted ${g.quantity} ${s?.kind.toUpperCase() ?? ""} options to ${who}`,
+        ) !== null
+      );
+    },
+    [db, modelChange],
+  );
+  const lapseOptions = useCallback<Ctx["lapseOptions"]>(
+    async (id, qty, date, reason) =>
+      modelChange(
+        db.option_grants.find((g) => g.id === id)?.company_id,
+        (t) => demoLapseOptions(t, id, qty, date, reason),
+        `${qty} options lapsed: ${reason.trim().slice(0, 200)}`,
+      ) !== null,
+    [db, modelChange],
+  );
+  const exerciseOptions = useCallback<Ctx["exerciseOptions"]>(
+    async (id, qty, date) =>
+      modelChange(db.option_grants.find((g) => g.id === id)?.company_id, (t) =>
+        demoExerciseOptions(t, id, qty, date, eqCtx()),
+      ) !== null,
+    [db, modelChange],
+  );
+  const addInstrument = useCallback<Ctx["addInstrument"]>(
+    async (cid, i) => modelChange(cid, (t) => demoAddInstrument(t, cid, i, eqCtx())) !== null,
+    [modelChange],
+  );
+  const convertInstrument = useCallback<Ctx["convertInstrument"]>(
+    async (id, qty, date, classId) =>
+      modelChange(db.instruments.find((i) => i.id === id)?.company_id, (t) =>
+        demoConvertInstrument(t, id, qty, date, classId, eqCtx()),
+      ) !== null,
+    [db, modelChange],
+  );
+  const endInstrument = useCallback<Ctx["endInstrument"]>(
+    async (id, status) =>
+      modelChange(db.instruments.find((i) => i.id === id)?.company_id, (t) =>
+        demoEndInstrument(t, id, status),
+      ) !== null,
+    [db, modelChange],
+  );
+  const saveRoundScenario = useCallback<Ctx["saveRoundScenario"]>(
+    async (cid, name, inputs) =>
+      modelChange(cid, (t) => demoSaveScenario(t, cid, name, inputs, eqCtx())) !== null,
+    [modelChange],
+  );
+  const deleteRoundScenario = useCallback<Ctx["deleteRoundScenario"]>(
+    async (id) =>
+      modelChange(db.round_scenarios.find((s) => s.id === id)?.company_id, (t) =>
+        demoDeleteScenario(t, id),
+      ) !== null,
+    [db, modelChange],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) => {
       if (!isFounder(cid)) return false;
@@ -1666,6 +1783,16 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       recordEquityEvents,
       reverseEquityEvent,
       importCapTable,
+      createOptionScheme,
+      resizeOptionPool,
+      grantOptions,
+      lapseOptions,
+      exerciseOptions,
+      addInstrument,
+      convertInstrument,
+      endInstrument,
+      saveRoundScenario,
+      deleteRoundScenario,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1754,6 +1881,16 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       recordEquityEvents,
       reverseEquityEvent,
       importCapTable,
+      createOptionScheme,
+      resizeOptionPool,
+      grantOptions,
+      lapseOptions,
+      exerciseOptions,
+      addInstrument,
+      convertInstrument,
+      endInstrument,
+      saveRoundScenario,
+      deleteRoundScenario,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

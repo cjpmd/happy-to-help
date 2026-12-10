@@ -22,6 +22,7 @@ import type * as V from "../voicePolicy";
 import type * as K from "../capture";
 import type * as L from "../links";
 import type * as E from "../equity";
+import type * as EM from "../equityModel";
 
 type Row<K extends keyof Database["public"]["Tables"]> = Tables<K>;
 
@@ -687,7 +688,79 @@ export function mapEquityEvent(e: Row<"equity_events">): E.EquityEvent {
     reverses_event_id: e.reverses_event_id,
     status: e.status as E.EquityEvent["status"],
     compliance_item_id: e.compliance_item_id,
+    option_grant_id: e.option_grant_id,
+    instrument_id: e.instrument_id,
     recorded_at: e.recorded_at,
     created_at: e.created_at,
+  };
+}
+
+// Options, convertibles and scenarios (Phase 26).
+const n = (v: number | string | null) => (v === null ? null : Number(v));
+
+export function mapOptionScheme(s: Row<"option_schemes">): EM.OptionScheme {
+  return {
+    id: s.id,
+    company_id: s.company_id,
+    kind: s.kind as EM.SchemeKind,
+    name: s.name,
+    share_class_id: s.share_class_id,
+    pool_size: Number(s.pool_size),
+    created_at: s.created_at,
+  };
+}
+
+export function mapOptionGrant(g: Row<"option_grants">): EM.OptionGrant {
+  return {
+    id: g.id,
+    company_id: g.company_id,
+    scheme_id: g.scheme_id,
+    holder_id: g.holder_id,
+    quantity: Number(g.quantity),
+    exercise_price_pence: Number(g.exercise_price_pence),
+    grant_date: g.grant_date,
+    vesting_start: g.vesting_start,
+    cliff_months: g.cliff_months,
+    total_months: g.total_months,
+    vest_every_months: g.vest_every_months as EM.OptionGrant["vest_every_months"],
+    acceleration: g.acceleration as EM.OptionGrant["acceleration"],
+    lapsed_quantity: Number(g.lapsed_quantity),
+    lapsed_on: g.lapsed_on,
+    lapse_reason: g.lapse_reason,
+    hmrc_notified_on: g.hmrc_notified_on,
+    compliance_item_id: g.compliance_item_id,
+    note: g.note,
+    created_at: g.created_at,
+  };
+}
+
+export function mapInstrument(i: Row<"instruments">): EM.Instrument {
+  return {
+    id: i.id,
+    company_id: i.company_id,
+    kind: i.kind as EM.InstrumentKind,
+    holder_id: i.holder_id,
+    principal_pence: Number(i.principal_pence),
+    discount_pct: Number(i.discount_pct),
+    valuation_cap_pence: n(i.valuation_cap_pence),
+    interest_pct: Number(i.interest_pct),
+    warrant_shares: n(i.warrant_shares),
+    warrant_price_pence: n(i.warrant_price_pence),
+    share_class_id: i.share_class_id,
+    issue_date: i.issue_date,
+    longstop_date: i.longstop_date,
+    status: i.status as EM.Instrument["status"],
+    note: i.note,
+    created_at: i.created_at,
+  };
+}
+
+export function mapRoundScenario(r: Row<"round_scenarios">): EM.RoundScenario {
+  return {
+    id: r.id,
+    company_id: r.company_id,
+    name: r.name,
+    inputs: r.inputs as unknown as EM.RoundInputs,
+    created_at: r.created_at,
   };
 }
