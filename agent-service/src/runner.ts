@@ -136,7 +136,7 @@ export async function processJob(deps: RunnerDeps, job: Job): Promise<JobResult>
   // job_types table is the source of estimates and caps; the spec's are the fallback.
   const { data: jt } = await db
     .from("job_types")
-    .select("estimate_credits, cap_credits")
+    .select("estimate_credits, cap_credits, studio")
     .eq("job_type", job.job_type)
     .maybeSingle();
   // Scheduled work (the nightly loop, Auto Mode steps) can carry a lower ceiling than the job
@@ -164,8 +164,11 @@ export async function processJob(deps: RunnerDeps, job: Job): Promise<JobResult>
   ) as {
     balance: number;
     cohort_headroom: number;
+    studio?: number;
   };
-  const available = summary.balance + summary.cohort_headroom;
+  // Studio jobs (social and ads work) can also spend the plan's studio allowance (D126).
+  const available =
+    summary.balance + summary.cohort_headroom + (jt?.studio ? (summary.studio ?? 0) : 0);
   if (available < estimate) {
     await finishJob(
       db,

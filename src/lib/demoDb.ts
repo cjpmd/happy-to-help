@@ -1,3 +1,4 @@
+import { STUDIO_ALLOWANCE } from "./credits";
 import * as seed from "./seed";
 import { demoJobTypes, type DB } from "./storeContext";
 import { demoLinkData } from "./demoLinks";
@@ -36,7 +37,21 @@ export function demoDb(): DB {
     approvals: seed.approvals,
     agent_runs: attributeRuns(seed.agent_runs, agents),
     activity_events: seed.activity_events,
-    credit_ledger: seed.credit_ledger,
+    // Each paid plan's studio allowance for the month (Phase S1, D126).
+    credit_ledger: [
+      ...seed.credit_ledger,
+      ...seed.companies.map((c) => ({
+        id: `studio_${c.id}`,
+        company_id: c.id,
+        entry_type: "grant" as const,
+        amount: STUDIO_ALLOWANCE[c.plan],
+        run_id: null,
+        note: `${c.plan[0]!.toUpperCase()}${c.plan.slice(1)} plan — studio allowance`,
+        created_at: "2026-10-01T00:00:00Z",
+        bucket: "studio" as const,
+        expires_at: "2026-11-01T00:00:00Z",
+      })),
+    ],
     chat_messages: seed.chat_messages,
     stage_gates: seed.stage_gates,
     investors: seed.investors,

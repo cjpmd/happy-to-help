@@ -671,3 +671,10 @@ insert into public.network_requests (company_id, kind, title, description, skill
   ('c0000000-0000-4000-8000-000000000001', 'expert_help', 'Data protection for an app used by under-18s',
    'An hour with someone who knows UK GDPR and the Children''s Code, before we open to schools.',
    '{"UK GDPR","Children''s Code"}', 'One session', 'unpaid', false, 'legal_ip', 'a0000000-0000-4000-8000-000000000001');
+
+-- Studio allowance (Phase S1): each paid plan's monthly allowance, expiring with its plan credits.
+insert into public.credit_ledger (company_id, entry_type, amount, note, bucket, expires_at, created_at)
+select l.company_id, 'grant', case l.amount when 1500 then 300 when 5000 then 1000 else 3000 end,
+  replace(l.note, 'monthly grant', 'studio allowance'), 'studio', l.expires_at, l.created_at
+from public.credit_ledger l
+where l.bucket = 'plan' and l.entry_type = 'grant' and l.note like '% plan — monthly grant';
