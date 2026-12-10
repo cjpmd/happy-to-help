@@ -248,6 +248,7 @@ begin
     insert into public.instruments (company_id, kind, holder_id, principal_pence, issue_date)
       select c, 'asa', id, 1000000, '2026-03-01' from public.stakeholders where company_id = c;
     insert into public.round_scenarios (company_id, name, inputs) values (c, 'Seed', '{}');
+    insert into public.company_tax_relief (company_id) values (c);
   end loop;
 end;
 $$;

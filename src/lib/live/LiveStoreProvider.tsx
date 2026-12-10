@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { minutesFor } from "../readiness";
 import type * as T from "../types";
 import {
   StoreCtx,
@@ -44,6 +45,7 @@ const JOB_TYPES: Record<string, string> = {
   investor: "investor_update",
   evidence: "evidence_plan",
   campaign: "campaign_plan",
+  readiness: "investor_readiness",
 };
 
 /**
@@ -895,6 +897,55 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       (await call(() => sb.rpc("delete_round_scenario", { p_scenario: id }), ["equity"])) !== false,
     [sb, call],
   );
+  // Investor readiness (Phase 29).
+  const updateTaxRelief = useCallback<Ctx["updateTaxRelief"]>(
+    async (cid, r) =>
+      (await call(
+        () =>
+          sb.rpc("update_tax_relief", {
+            p_company: cid,
+            p_advance_assurance: r.advance_assurance,
+            p_scheme: r.scheme,
+            p_reference: r.reference,
+            p_applied_on: r.applied_on,
+            p_decided_on: r.decided_on,
+            p_trade_started_on: r.trade_started_on,
+            p_knowledge_intensive: r.knowledge_intensive,
+          }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const markEmiNotified = useCallback<Ctx["markEmiNotified"]>(
+    async (id, date) =>
+      (await call(
+        () => sb.rpc("mark_emi_notified", { p_grant: id, p_date: date }),
+        ["equity", "compliance_items"],
+      )) !== false,
+    [sb, call],
+  );
+  const draftBoardMinutes = useCallback<Ctx["draftBoardMinutes"]>(
+    async (cid, date) => {
+      const doc = minutesFor(db, cid, date);
+      if (!doc) {
+        toast.error("There's no recorded allotment on that date");
+        return false;
+      }
+      const r = await call(
+        () =>
+          sb.rpc("save_equity_document", {
+            p_company: cid,
+            p_title: doc.title,
+            p_content: doc.content,
+          }),
+        ["documents", "activity_events"],
+      );
+      if (r === false) return false;
+      toast.success(`${doc.title} drafted in Documents.`);
+      return true;
+    },
+    [sb, call, db],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) =>
       (await call(() => sb.rpc("add_mock_phone_number", { p_company: cid }), ["capture2"])) !==
@@ -1413,6 +1464,9 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       endInstrument,
       saveRoundScenario,
       deleteRoundScenario,
+      updateTaxRelief,
+      markEmiNotified,
+      draftBoardMinutes,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1517,6 +1571,9 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       endInstrument,
       saveRoundScenario,
       deleteRoundScenario,
+      updateTaxRelief,
+      markEmiNotified,
+      draftBoardMinutes,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
