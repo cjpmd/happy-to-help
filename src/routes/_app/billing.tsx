@@ -13,6 +13,7 @@ import { fmtDate, gbp, num } from "@/lib/format";
 import type { Plan, LedgerType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useCreditSummary } from "@/lib/useCreditSummary";
+import { STUDIO_ALLOWANCE } from "@/lib/credits";
 
 export const Route = createFileRoute("/_app/billing")({
   head: () =>
@@ -135,6 +136,14 @@ function Billing() {
             )}
             <dt className="text-muted-foreground">Top-ups and Launch Pack</dt>
             <dd className="text-right tabular">{num(summary.topup)}</dd>
+            {(summary.studio_granted ?? 0) > 0 && (
+              <>
+                <dt className="text-muted-foreground">Studio allowance (social and ads)</dt>
+                <dd className="text-right tabular">
+                  {num(summary.studio ?? 0)} of {num(summary.studio_granted ?? 0)}
+                </dd>
+              </>
+            )}
             {summary.held > 0 && (
               <>
                 <dt className="text-muted-foreground">Held for running work</dt>
@@ -144,6 +153,8 @@ function Billing() {
           </dl>
           <p className="mt-2 text-xs text-muted-foreground">
             Plan credits are used first and expire at the end of each month; top-ups last 12 months.
+            Social posts, campaigns, images and video use the studio allowance first; it doesn't
+            roll over.
             {summary.next_expiry &&
               ` ${num(summary.next_expiry.credits)} credits expire on ${fmtDate(summary.next_expiry.at)}.`}
           </p>
@@ -170,6 +181,9 @@ function Billing() {
                     <span className="text-sm font-normal text-muted-foreground"> /month</span>
                   </p>
                   <p className="text-sm text-muted-foreground tabular">{num(p.credits)} credits</p>
+                  <p className="text-xs text-muted-foreground tabular">
+                    + {num(STUDIO_ALLOWANCE[k])} studio credits for social and ads
+                  </p>
                   {!current && (
                     <Button
                       size="sm"

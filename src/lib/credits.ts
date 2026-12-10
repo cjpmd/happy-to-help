@@ -16,9 +16,40 @@ export const LAUNCH_PACK = { priceGbp: 49, credits: 10000 } as const;
 
 export const LOW_BALANCE_THRESHOLD = 0.2;
 
-/** Mirrors the company_credit_balance view: sum of ledger amounts per company. */
+/**
+ * Mirrors the company_credit_balance view: the sum of a company's ledger rows, leaving out the
+ * studio allowance (its grant and everything drawn from it), which has its own figure (D126).
+ */
 export function creditBalance(ledger: LedgerEntry[], companyId: string) {
-  return ledger.filter((l) => l.company_id === companyId).reduce((s, l) => s + l.amount, 0);
+  const rows = ledger.filter((l) => l.company_id === companyId);
+  const studio = studioLotIds(rows);
+  return rows.filter((l) => !isStudioRow(l, studio)).reduce((s, l) => s + l.amount, 0);
+}
+
+/** Plan-paid studio allowance per month (billing_products.studio_credits). */
+export const STUDIO_ALLOWANCE: Record<Plan, number> = { starter: 300, founder: 1000, growth: 3000 };
+
+/** The work kinds that are studio work (job_types.studio). */
+export const STUDIO_KINDS = new Set(["social", "image", "video", "campaign"]);
+
+function studioLotIds(rows: LedgerEntry[]) {
+  return new Set(rows.filter((l) => l.bucket === "studio").map((l) => l.id));
+}
+function isStudioRow(l: LedgerEntry, studioLots: Set<string>) {
+  return l.bucket === "studio" || (!!l.lot_id && studioLots.has(l.lot_id));
+}
+
+/** What's left of the studio allowance, and what was granted, for lots not yet expired. */
+export function studioAllowance(ledger: LedgerEntry[], companyId: string, now: Date) {
+  const rows = ledger.filter((l) => l.company_id === companyId);
+  const lots = rows.filter(
+    (l) => l.bucket === "studio" && (!l.expires_at || new Date(l.expires_at) > now),
+  );
+  const ids = new Set(lots.map((l) => l.id));
+  const remaining = rows
+    .filter((l) => ids.has(l.id) || (!!l.lot_id && ids.has(l.lot_id)))
+    .reduce((s, l) => s + l.amount, 0);
+  return { remaining, granted: lots.reduce((s, l) => s + l.amount, 0), lotId: lots[0]?.id ?? null };
 }
 
 /** Low-balance banner shows when balance is below 20% of the plan's monthly allowance. */
@@ -54,6 +85,9 @@ export interface CreditSummary {
   /** What a cohort company can still draw from its pool. */
   cohort_headroom: number;
   next_expiry: { at: string; credits: number } | null;
+  /** The studio allowance left this month, and the month's grant (D126). */
+  studio?: number;
+  studio_granted?: number;
 }
 
 /**
@@ -62,7 +96,10 @@ export interface CreditSummary {
  * figures from the ledger's lots (supabase/migrations/*_credits_engine.sql).
  */
 export function demoCreditSummary(ledger: LedgerEntry[], companyId: string): CreditSummary {
-  const rows = ledger.filter((l) => l.company_id === companyId);
+  const all = ledger.filter((l) => l.company_id === companyId);
+  const studioLots = studioLotIds(all);
+  const rows = all.filter((l) => !isStudioRow(l, studioLots));
+  const studio = studioAllowance(ledger, companyId, new Date(0));
   const sum = (types: LedgerEntry["entry_type"][]) =>
     rows.filter((l) => types.includes(l.entry_type)).reduce((n, l) => n + l.amount, 0);
   const balance = rows.reduce((n, l) => n + l.amount, 0);
@@ -78,5 +115,7 @@ export function demoCreditSummary(ledger: LedgerEntry[], companyId: string): Cre
     topup: Math.max(0, topup - (spent - fromPlan)),
     cohort_headroom: 0,
     next_expiry: null,
+    studio: studio.remaining,
+    studio_granted: studio.granted,
   };
 }

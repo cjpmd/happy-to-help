@@ -107,6 +107,25 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 - **Tests:** `30_network_links.test.sql` (21 checks) and the read matrix; `src/test/network.test.ts` (6).
 - **Mocked:** the sync to co-fndr (`network_outbox` → co-fndr API) needs co-fndr's endpoint and a shared signing key (HANDOFF); in the demo a sent request shows as live straight away.
 
+## Social and ads hub (S1–S5, started 10 Dec 2026)
+
+Plan: `docs/SOCIAL-ADS-PHASES.md`. Owner's decisions (10 Dec 2026): allowance 300 / 1,000 / 3,000 credits a month, paid plans only, no roll-over; video from the media pipeline plus uploads; the Meta and Google developer applications to be made later, most likely by Origin Overthrow.
+
+| # | Phase | Branch | Status |
+|---|---|---|---|
+| S1 | Studio allowance | `phase-s1-studio-allowance` | Done (awaiting review) |
+| S2 | Channels and rules | `phase-s2-channels` | To do |
+| S3 | Studio | `phase-s3-studio` | To do |
+| S4 | Studio assistant | `phase-s4-assistant` | To do |
+| S5 | Ads adapters (flagged off) | `phase-s5-ads-adapters` | To do |
+
+### Phase S1 (finished 10 Dec 2026)
+
+- **Migrations:** `20261216100000_studio_enums.sql` (the `studio` bucket) and `20261216100100_studio_allowance.sql`: `billing_products.studio_credits`, `job_types.studio`, studio-first `private.debit`, `private.company_lots` without studio lots, `private.studio_lots`, `reserve_credits`, `grant_credits` and `expire_credits` aware of the bucket, `credit_summary` and `company_credit_balance` with the allowance on its own line, and `apply_billing_event` granting it with each plan payment (D126). The seed gives each company its plan's allowance.
+- **Agent service:** the runner counts the allowance as available only for studio jobs.
+- **App:** the fuel gauge and balances leave the allowance out; Billing shows "Studio allowance" and each plan's allowance; the demo spends it first on social, image, video and campaign work.
+- **Tests:** `31_studio_allowance.test.sql` (28 checks: grants once with the plan, studio first then plan credits, other work can't touch it, refunds and releases back to the right lots, expiry, view and summary agree), with every existing ledger, engine and billing test unchanged and passing; `src/test/studioAllowance.test.ts` (4). 2,218 pgTAP checks on this branch, 245 app tests, 30 runnable agent-service tests, both typechecks, lint (22 old warnings), build and `check:fit` pass.
+
 ## Crew phases (20–24, started 9 Nov 2026)
 
 Plan: `docs/CREW-PHASES.md` (approved 9 Nov 2026). Decisions D89–D114. Review stops: after Phase 20's migrations are written (before applying), after the Phase 21 roster screen, after Phase 23.
