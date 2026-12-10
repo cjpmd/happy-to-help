@@ -662,6 +662,107 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       )) !== false,
     [sb, call],
   );
+  // The cap table (Phase 25): every write is a checked RPC; founders only.
+  const createShareClass = useCallback<Ctx["createShareClass"]>(
+    async (cid, c) => {
+      const id = await call(
+        () =>
+          sb.rpc("create_share_class", {
+            p_company: cid,
+            p_name: c.name,
+            p_nominal_pence: c.nominal_value_pence,
+            p_votes: c.votes_per_share,
+            p_pref_multiple: c.liquidation_pref_multiple,
+            p_participating: c.participating,
+            p_seniority: c.seniority,
+          }),
+        ["equity"],
+      );
+      return id || null;
+    },
+    [sb, call],
+  );
+  const saveStakeholder = useCallback<Ctx["saveStakeholder"]>(
+    async (cid, h) => {
+      const id = await call(
+        () =>
+          sb.rpc("save_stakeholder", {
+            p_company: cid,
+            p_id: h.id ?? null,
+            p_kind: h.kind,
+            p_name: h.name,
+            p_email: h.email,
+            p_is_founder: h.is_founder,
+            p_is_employee: h.is_employee,
+          }),
+        ["equity"],
+      );
+      return id || null;
+    },
+    [sb, call],
+  );
+  const addEquityDraft = useCallback<Ctx["addEquityDraft"]>(
+    async (cid, e) =>
+      (await call(
+        () =>
+          sb.rpc("add_equity_draft", {
+            p_company: cid,
+            p_kind: e.kind,
+            p_date: e.effective_date,
+            p_class: e.share_class_id,
+            p_from: e.from_stakeholder_id,
+            p_to: e.to_stakeholder_id,
+            p_quantity: e.quantity,
+            p_price_pence: e.price_per_share_pence,
+            p_tax_relief: e.tax_relief,
+            p_note: e.note,
+            p_on_incorporation: e.on_incorporation,
+          }),
+        ["equity"],
+      )) !== false,
+    [sb, call],
+  );
+  const deleteEquityDraft = useCallback<Ctx["deleteEquityDraft"]>(
+    async (id) =>
+      (await call(() => sb.rpc("delete_equity_draft", { p_event: id }), ["equity"])) !== false,
+    [sb, call],
+  );
+  const recordEquityEvents = useCallback<Ctx["recordEquityEvents"]>(
+    async (cid, ids) => {
+      const r = await call(
+        () => sb.rpc("record_equity_events", { p_company: cid, p_events: ids }),
+        ["equity", "compliance_items", "activity_events"],
+      );
+      if (r === false) return false;
+      toast.success(
+        r === 1 ? "Recorded on the cap table." : `${r} events recorded on the cap table.`,
+      );
+      return true;
+    },
+    [sb, call],
+  );
+  const reverseEquityEvent = useCallback<Ctx["reverseEquityEvent"]>(
+    async (id, reason) =>
+      (await call(
+        () => sb.rpc("reverse_equity_event", { p_event: id, p_reason: reason }),
+        ["equity", "activity_events"],
+      )) !== false,
+    [sb, call],
+  );
+  const importCapTable = useCallback<Ctx["importCapTable"]>(
+    async (cid, rows) => {
+      const n = await call(
+        () =>
+          sb.rpc("import_cap_table", {
+            p_company: cid,
+            p_rows: rows as unknown as Json,
+          }),
+        ["equity"],
+      );
+      return n === false ? null : (n ?? 0);
+    },
+    [sb, call],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) =>
       (await call(() => sb.rpc("add_mock_phone_number", { p_company: cid }), ["capture2"])) !==
@@ -1163,6 +1264,13 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       proposeAdLaunch,
       pauseAd,
       updateAdsMonthlyCap,
+      createShareClass,
+      saveStakeholder,
+      addEquityDraft,
+      deleteEquityDraft,
+      recordEquityEvents,
+      reverseEquityEvent,
+      importCapTable,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1250,6 +1358,13 @@ export function LiveStoreProvider({ children }: { children: ReactNode }) {
       proposeAdLaunch,
       pauseAd,
       updateAdsMonthlyCap,
+      createShareClass,
+      saveStakeholder,
+      addEquityDraft,
+      deleteEquityDraft,
+      recordEquityEvents,
+      reverseEquityEvent,
+      importCapTable,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

@@ -36,6 +36,16 @@ import { demoCreateBot, demoDeleteBot, demoUpdateBot } from "./demoBots";
 import { applyAgentSettings } from "./crew";
 import { demoAdDecided, demoPauseAd, demoProposeAdLaunch } from "./demoAds";
 import {
+  demoAddDraft,
+  demoCreateShareClass,
+  demoDeleteDraft,
+  demoImport as demoImportCapTable,
+  demoRecordEvents,
+  demoReverseEvent,
+  demoSaveStakeholder,
+  type EquityTables,
+} from "./equity";
+import {
   demoAddPhoneNumber,
   demoConnectCalendar,
   demoDisconnectCalendar,
@@ -1026,6 +1036,101 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
     },
     [isFounder],
   );
+  // The cap table (Phase 25): the same rules as the database's RPCs (src/lib/equity.ts).
+  const equityChange = useCallback(
+    (
+      cid: string,
+      change: (t: EquityTables) => ({ db: EquityTables } | { error: string }) & {
+        id?: string;
+        count?: number;
+      },
+      summary?: (r: { count?: number }) => string,
+    ): { id?: string | undefined; count?: number | undefined } | null => {
+      if (!isFounder(cid)) return null;
+      const r = change(db);
+      if ("error" in r) {
+        toast.error(r.error);
+        return null;
+      }
+      setDb((d) => ({
+        ...d,
+        ...r.db,
+        activity_events: summary
+          ? [
+              {
+                id: uid("ev"),
+                company_id: cid,
+                type: "raise",
+                summary: summary(r),
+                created_at: new Date().toISOString(),
+              },
+              ...d.activity_events,
+            ]
+          : d.activity_events,
+      }));
+      return { id: r.id, count: r.count };
+    },
+    [db, isFounder],
+  );
+  const eqCtx = () => ({ now: new Date(), uid });
+  const createShareClass = useCallback<Ctx["createShareClass"]>(
+    async (cid, c) =>
+      equityChange(cid, (t) => demoCreateShareClass(t, cid, c, eqCtx()))?.id ?? null,
+    [equityChange],
+  );
+  const saveStakeholder = useCallback<Ctx["saveStakeholder"]>(
+    async (cid, h) => equityChange(cid, (t) => demoSaveStakeholder(t, cid, h, eqCtx()))?.id ?? null,
+    [equityChange],
+  );
+  const addEquityDraft = useCallback<Ctx["addEquityDraft"]>(
+    async (cid, e) => equityChange(cid, (t) => demoAddDraft(t, cid, e, eqCtx())) !== null,
+    [equityChange],
+  );
+  const deleteEquityDraft = useCallback<Ctx["deleteEquityDraft"]>(
+    async (id) => {
+      const e = db.equity_events.find((x) => x.id === id);
+      if (!e) return false;
+      return equityChange(e.company_id, (t) => demoDeleteDraft(t, id)) !== null;
+    },
+    [db, equityChange],
+  );
+  const recordEquityEvents = useCallback<Ctx["recordEquityEvents"]>(
+    async (cid, ids) => {
+      const r = equityChange(
+        cid,
+        (t) => demoRecordEvents(t, cid, ids, eqCtx()),
+        ({ count }) =>
+          `Recorded ${count} equity ${count === 1 ? "event" : "events"} on the cap table`,
+      );
+      if (!r) return false;
+      toast.success(
+        r.count === 1
+          ? "Recorded on the cap table."
+          : `${r.count} events recorded on the cap table.`,
+      );
+      return true;
+    },
+    [equityChange],
+  );
+  const reverseEquityEvent = useCallback<Ctx["reverseEquityEvent"]>(
+    async (id, reason) => {
+      const e = db.equity_events.find((x) => x.id === id);
+      if (!e) return false;
+      return (
+        equityChange(
+          e.company_id,
+          (t) => demoReverseEvent(t, id, reason, eqCtx()),
+          () => `Reversed a ${e.kind} of ${e.quantity} shares: ${reason.trim().slice(0, 200)}`,
+        ) !== null
+      );
+    },
+    [db, equityChange],
+  );
+  const importCapTable = useCallback<Ctx["importCapTable"]>(
+    async (cid, rows) =>
+      equityChange(cid, (t) => demoImportCapTable(t, cid, rows, eqCtx()))?.count ?? null,
+    [equityChange],
+  );
   const addDemoPhoneNumber = useCallback<Ctx["addDemoPhoneNumber"]>(
     async (cid) => {
       if (!isFounder(cid)) return false;
@@ -1554,6 +1659,13 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       proposeAdLaunch,
       pauseAd,
       updateAdsMonthlyCap,
+      createShareClass,
+      saveStakeholder,
+      addEquityDraft,
+      deleteEquityDraft,
+      recordEquityEvents,
+      reverseEquityEvent,
+      importCapTable,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,
@@ -1635,6 +1747,13 @@ function DemoStoreProvider({ children }: { children: ReactNode }) {
       proposeAdLaunch,
       pauseAd,
       updateAdsMonthlyCap,
+      createShareClass,
+      saveStakeholder,
+      addEquityDraft,
+      deleteEquityDraft,
+      recordEquityEvents,
+      reverseEquityEvent,
+      importCapTable,
       addVoiceSource,
       learnVoice,
       saveVoiceProfile,

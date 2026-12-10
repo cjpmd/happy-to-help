@@ -2743,6 +2743,130 @@ export type Database = {
           },
         ];
       };
+      equity_events: {
+        Row: {
+          company_id: string;
+          compliance_item_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          effective_date: string;
+          from_stakeholder_id: string | null;
+          id: string;
+          kind: string;
+          note: string;
+          on_incorporation: boolean;
+          price_per_share_pence: number | null;
+          quantity: number;
+          recorded_at: string | null;
+          recorded_by: string | null;
+          reverses_event_id: string | null;
+          share_class_id: string;
+          status: string;
+          tax_relief: string;
+          to_stakeholder_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          compliance_item_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          effective_date: string;
+          from_stakeholder_id?: string | null;
+          id?: string;
+          kind: string;
+          note?: string;
+          on_incorporation?: boolean;
+          price_per_share_pence?: number | null;
+          quantity: number;
+          recorded_at?: string | null;
+          recorded_by?: string | null;
+          reverses_event_id?: string | null;
+          share_class_id: string;
+          status?: string;
+          tax_relief?: string;
+          to_stakeholder_id?: string | null;
+        };
+        Update: {
+          company_id?: string;
+          compliance_item_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          effective_date?: string;
+          from_stakeholder_id?: string | null;
+          id?: string;
+          kind?: string;
+          note?: string;
+          on_incorporation?: boolean;
+          price_per_share_pence?: number | null;
+          quantity?: number;
+          recorded_at?: string | null;
+          recorded_by?: string | null;
+          reverses_event_id?: string | null;
+          share_class_id?: string;
+          status?: string;
+          tax_relief?: string;
+          to_stakeholder_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "equity_events_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_compliance_item_id_fkey";
+            columns: ["compliance_item_id"];
+            isOneToOne: false;
+            referencedRelation: "compliance_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_from_stakeholder_id_fkey";
+            columns: ["from_stakeholder_id"];
+            isOneToOne: false;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_reverses_event_id_fkey";
+            columns: ["reverses_event_id"];
+            isOneToOne: true;
+            referencedRelation: "equity_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_share_class_id_fkey";
+            columns: ["share_class_id"];
+            isOneToOne: false;
+            referencedRelation: "share_classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "equity_events_to_stakeholder_id_fkey";
+            columns: ["to_stakeholder_id"];
+            isOneToOne: false;
+            referencedRelation: "stakeholders";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       error_events: {
         Row: {
           company_id: string | null;
@@ -4321,6 +4445,61 @@ export type Database = {
           },
         ];
       };
+      share_classes: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          liquidation_pref_multiple: number;
+          name: string;
+          nominal_value_pence: number;
+          participating: boolean;
+          seniority: number;
+          votes_per_share: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          liquidation_pref_multiple?: number;
+          name: string;
+          nominal_value_pence?: number;
+          participating?: boolean;
+          seniority?: number;
+          votes_per_share?: number;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          liquidation_pref_multiple?: number;
+          name?: string;
+          nominal_value_pence?: number;
+          participating?: boolean;
+          seniority?: number;
+          votes_per_share?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "share_classes_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "share_classes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       site_versions: {
         Row: {
           company_id: string;
@@ -4466,6 +4645,58 @@ export type Database = {
             columns: ["company_id"];
             isOneToOne: false;
             referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      stakeholders: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          email: string;
+          id: string;
+          is_employee: boolean;
+          is_founder: boolean;
+          kind: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          email?: string;
+          id?: string;
+          is_employee?: boolean;
+          is_founder?: boolean;
+          kind?: string;
+          name: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          email?: string;
+          id?: string;
+          is_employee?: boolean;
+          is_founder?: boolean;
+          kind?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "stakeholders_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stakeholders_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -5258,6 +5489,22 @@ export type Database = {
     Functions: {
       accept_all_items: { Args: { p_capture: string }; Returns: number };
       accept_invites: { Args: Record<PropertyKey, never>; Returns: number };
+      add_equity_draft: {
+        Args: {
+          p_class: string;
+          p_company: string;
+          p_date: string;
+          p_from: string | null;
+          p_kind: string;
+          p_note?: string;
+          p_on_incorporation?: boolean;
+          p_price_pence?: number | null;
+          p_quantity: number;
+          p_tax_relief?: string;
+          p_to: string | null;
+        };
+        Returns: string;
+      };
       add_mock_phone_number: { Args: { p_company: string }; Returns: string };
       adopt_voice_profile: {
         Args: { p_approved_by: string; p_profile: string };
@@ -5295,6 +5542,10 @@ export type Database = {
       };
       call_routing: { Args: { p_to: string }; Returns: Json };
       cancel_campaign: { Args: { p_campaign: string }; Returns: undefined };
+      cap_table_as_at: {
+        Args: { p_company: string; p_date?: string };
+        Returns: { share_class_id: string; shares: number; stakeholder_id: string }[];
+      };
       capture_estimate: { Args: { p_duration_seconds?: number }; Returns: number };
       check_claims: { Args: { p_company: string; p_text: string }; Returns: Json };
       claim_agent_job: {
@@ -5379,6 +5630,18 @@ export type Database = {
           model: string;
           runs: number;
         }[];
+      };
+      create_share_class: {
+        Args: {
+          p_company: string;
+          p_name: string;
+          p_nominal_pence?: number;
+          p_participating?: boolean;
+          p_pref_multiple?: number;
+          p_seniority?: number;
+          p_votes?: number;
+        };
+        Returns: string;
       };
       crew_stats: {
         Args: { p_company: string };
@@ -5477,6 +5740,7 @@ export type Database = {
         Returns: Json;
       };
       delete_bot: { Args: { p_bot: string }; Returns: undefined };
+      delete_equity_draft: { Args: { p_event: string }; Returns: undefined };
       disconnect_calendar: { Args: { p_connection: string }; Returns: undefined };
       draft_outreach: {
         Args: { p_body: string; p_company: string; p_subject: string; p_to: string };
@@ -5519,6 +5783,7 @@ export type Database = {
         Returns: string;
       };
       heartbeat_agent_job: { Args: { p_job: string; p_worker: string }; Returns: boolean };
+      import_cap_table: { Args: { p_company: string; p_rows: Json }; Returns: number };
       import_contacts: { Args: { p_company: string; p_rows: Json }; Returns: number };
       import_contacts_checked: {
         Args: { p_company: string; p_rows: Json; p_soft_opt_in_confirmed?: boolean };
@@ -5598,6 +5863,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      record_equity_events: { Args: { p_company: string; p_events: string[] }; Returns: number };
       refund_run: { Args: { p_reason?: string; p_run: string }; Returns: number };
       release_hold: { Args: { p_note?: string; p_run: string }; Returns: number };
       report_client_error: {
@@ -5613,12 +5879,25 @@ export type Database = {
         Args: { p_amount: number; p_company: string; p_note?: string; p_run: string };
         Returns: number;
       };
+      reverse_equity_event: { Args: { p_event: string; p_reason: string }; Returns: string };
       save_extraction: {
         Args: { p_capture: string; p_items: Json; p_run: string };
         Returns: number;
       };
       save_form: { Args: { p_form: string; p_patch: Json }; Returns: undefined };
       save_hub_page: { Args: { p_company: string; p_patch: Json }; Returns: undefined };
+      save_stakeholder: {
+        Args: {
+          p_company: string;
+          p_email?: string;
+          p_id: string | null;
+          p_is_employee?: boolean;
+          p_is_founder?: boolean;
+          p_kind: string;
+          p_name: string;
+        };
+        Returns: string;
+      };
       save_transcript: {
         Args: { p_capture: string; p_provider: string; p_segments: Json; p_text: string };
         Returns: undefined;

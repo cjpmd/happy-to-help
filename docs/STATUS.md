@@ -60,6 +60,27 @@ Every phase in `docs/PHASES.md` (0–19) is built, merged into `develop` with `-
 4. Leave HANDOFF 12 (paid ads) until there are real customers, as PHASES says.
 5. **Crew (added 9 Nov 2026, awaiting review, nothing built):** `docs/CREW-PHASES.md` plans Phases 20–24 from `docs/CREW.md` (agent records, crew roster, morning briefing, autonomy ladder, plan unlocks); decisions D89–D104. **Approved 9 Nov 2026**; building them next, alongside HANDOFF 2 and 1, with Phase 23 landing before any real sending provider (HANDOFF 6) is switched on.
 
+## Equity phases (25–31, started 10 Dec 2026)
+
+Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases 27–28, is paused). Decisions D115 onwards. Crew Phase 21 is still waiting for its review; these phases don't touch the crew tables.
+
+| # | Phase | Branch | Status |
+|---|---|---|---|
+| 25 | Cap table core | `phase-25-cap-table` | Done (awaiting review) |
+| 26 | Options, convertibles and modelling | `phase-26-equity-modelling` | To do |
+| 27–28 | Data room | — | Paused by the owner |
+| 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | To do |
+| 30 | Spinout mode and institutions | `phase-30-spinouts` | To do |
+| 31 | co-fndr links | `phase-31-cofndr-links` | To do |
+| — | Social and ads hub with an AI assistant (monthly AI allowance, Meta and Google Ads adapters flagged off) | to be planned after 31 | To do |
+
+### Phase 25 (finished 10 Dec 2026)
+
+- **Migration:** `20261211100000_cap_table.sql`: `share_classes`, `stakeholders`, `equity_events` (drafts, then recorded and insert-only by trigger, D115), founders-only RLS (D116), `private.equity_deltas` and `check_equity_holdings` (nobody below zero at the end of any day), `cap_table_as_at`, and the RPCs `create_share_class`, `save_stakeholder`, `add_equity_draft`, `delete_equity_draft`, `record_equity_events` (adds SH01 deadlines to Stay legal, D117), `reverse_equity_event` and `import_cap_table` (up to 500 rows, classes and holders by name, as drafts). Realtime on all three tables. The seed gives StudyBuddy founders' subscriber shares, a SEIS angel with an SH01 due, and a draft syndicate allotment.
+- **App:** Raise now has Pipeline and Equity tabs (`?tab=equity`). Equity (`src/components/mission/Equity.tsx`): cap table as at any date, ownership bar, readouts (shares in issue, holders, founders' share, money raised), drafts to record together, history with reversals, holders and classes, CSV import (UK dates, prices in pounds), and cap table and ledger CSV exports (formula-safe, D118). Logic and the demo store's copies of every rule are in `src/lib/equity.ts`; both stores implement the seven new actions.
+- **Tests:** `26_cap_table.test.sql` (36 checks) and the read-access matrix now covers the three tables as founders-only; `src/test/equity.test.ts` (11 tests). 2,282 pgTAP checks, the app tests, typecheck, lint (22 old warnings), build and `check:fit` pass. Screenshots checked at 1440×900 and 390×844 with no console errors; record and import tried in the demo.
+- **Not done here:** types for the new tables came from `scripts/db/gen-table-types.py` (D110); run `npm run db:types` against a Supabase dev branch before applying to the London project. Legal templates and the SH01 rule need checking (plan section 7).
+
 ## Crew phases (20–24, started 9 Nov 2026)
 
 Plan: `docs/CREW-PHASES.md` (approved 9 Nov 2026). Decisions D89–D114. Review stops: after Phase 20's migrations are written (before applying), after the Phase 21 roster screen, after Phase 23.

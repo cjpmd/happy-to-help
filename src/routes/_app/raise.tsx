@@ -3,6 +3,8 @@ import { useStore } from "@/lib/store";
 import { PageHeader, Panel, Pill, humanise } from "@/components/mission/primitives";
 import { pageHead } from "@/lib/seo";
 import { DocumentsPage } from "@/components/mission/WorkspacePages";
+import { RouteTabs } from "@/components/mission/RouteTabs";
+import { EquityPage } from "@/components/mission/Equity";
 import { InvestorUpdateButton } from "@/components/mission/SkillButtons";
 import { fmtDate } from "@/lib/format";
 import type { InvestorStage } from "@/lib/types";
@@ -15,8 +17,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+type RaiseTab = "pipeline" | "equity";
+const RAISE_TABS: RaiseTab[] = ["pipeline", "equity"];
+
 export const Route = createFileRoute("/_app/raise")({
-  head: () => pageHead("Raise", "Investor pipeline, grants and competitions."),
+  head: () => pageHead("Raise", "Investor pipeline, grants, competitions and your cap table."),
+  // ?tab=equity; the pipeline has no param.
+  validateSearch: (search: Record<string, unknown>): { tab?: "equity" } =>
+    search["tab"] === "equity" ? { tab: "equity" } : {},
   component: Raise,
 });
 
@@ -30,16 +38,39 @@ const STAGES: InvestorStage[] = [
 ];
 
 function Raise() {
+  const { tab = "pipeline" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <div>
+      <PageHeader
+        title="Raise"
+        description="Your investor pipeline, grants, and who owns what."
+        actions={tab === "pipeline" ? <InvestorUpdateButton /> : undefined}
+      />
+      <RouteTabs<RaiseTab>
+        label="Raise"
+        value={RAISE_TABS.includes(tab) ? tab : "pipeline"}
+        onValueChange={(t) =>
+          void navigate({ search: t === "pipeline" ? {} : { tab: t }, replace: true })
+        }
+        tabs={[
+          { value: "pipeline", label: "Pipeline", content: <Pipeline /> },
+          { value: "equity", label: "Equity", content: <EquityPage /> },
+        ]}
+      />
+    </div>
+  );
+}
+
+function Pipeline() {
   const { db, companyId, moveInvestor } = useStore();
   const list = db.investors.filter((i) => i.company_id === companyId);
   const grants = db.grants.filter((g) => g.company_id === companyId);
   return (
     <div>
-      <PageHeader
-        title="Raise"
-        description="Move investors between stages as conversations move on: drag a card, or pick its stage."
-        actions={<InvestorUpdateButton />}
-      />
+      <p className="mb-3 text-sm text-muted-foreground">
+        Move investors between stages as conversations move on: drag a card, or pick its stage.
+      </p>
       <div className="-mx-4 overflow-x-auto px-4 pb-2">
         <div className="grid min-w-[1000px] grid-cols-6 gap-3">
           {STAGES.map((s) => (
