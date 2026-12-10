@@ -9,4 +9,6 @@ export const FLAGS = {
   calls: on("VITE_CALLS_ENABLED"),
   /** Phase 19: launching paid ads on Meta and Google (spends real money). */
   ads: on("VITE_ADS_ENABLED"),
+  /** Phase 31: Network Connect, sending requests to the co-fndr network (D125). */
+  network: on("VITE_NETWORK_ENABLED"),
 } as const;

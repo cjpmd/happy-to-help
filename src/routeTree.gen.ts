@@ -31,6 +31,7 @@ import { Route as AppInstitutionRouteImport } from './routes/_app/institution'
 import { Route as AppLegalRouteImport } from './routes/_app/legal'
 import { Route as AppMediaRouteImport } from './routes/_app/media'
 import { Route as AppMeetingsRouteImport } from './routes/_app/meetings'
+import { Route as AppNetworkRouteImport } from './routes/_app/network'
 import { Route as AppOwnershipRouteImport } from './routes/_app/ownership'
 import { Route as AppRaiseRouteImport } from './routes/_app/raise'
 import { Route as AppRoutinesRouteImport } from './routes/_app/routines'
@@ -155,6 +156,11 @@ const AppMeetingsRoute = AppMeetingsRouteImport.update({
   path: '/meetings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNetworkRoute = AppNetworkRouteImport.update({
+  id: '/network',
+  path: '/network',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOwnershipRoute = AppOwnershipRouteImport.update({
   id: '/ownership',
   path: '/ownership',
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/legal': typeof AppLegalRoute
   '/media': typeof AppMediaRoute
   '/meetings': typeof AppMeetingsRoute
+  '/network': typeof AppNetworkRoute
   '/ownership': typeof AppOwnershipRoute
   '/raise': typeof AppRaiseRoute
   '/routines': typeof AppRoutinesRoute
@@ -285,6 +292,7 @@ export interface FileRoutesByTo {
   '/legal': typeof AppLegalRoute
   '/media': typeof AppMediaRoute
   '/meetings': typeof AppMeetingsRoute
+  '/network': typeof AppNetworkRoute
   '/ownership': typeof AppOwnershipRoute
   '/raise': typeof AppRaiseRoute
   '/routines': typeof AppRoutinesRoute
@@ -324,6 +332,7 @@ export interface FileRoutesById {
   '/_app/legal': typeof AppLegalRoute
   '/_app/media': typeof AppMediaRoute
   '/_app/meetings': typeof AppMeetingsRoute
+  '/_app/network': typeof AppNetworkRoute
   '/_app/ownership': typeof AppOwnershipRoute
   '/_app/raise': typeof AppRaiseRoute
   '/_app/routines': typeof AppRoutinesRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/media'
     | '/meetings'
+    | '/network'
     | '/ownership'
     | '/raise'
     | '/routines'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/media'
     | '/meetings'
+    | '/network'
     | '/ownership'
     | '/raise'
     | '/routines'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/_app/legal'
     | '/_app/media'
     | '/_app/meetings'
+    | '/_app/network'
     | '/_app/ownership'
     | '/_app/raise'
     | '/_app/routines'
@@ -622,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMeetingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/network': {
+      id: '/_app/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof AppNetworkRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/ownership': {
       id: '/_app/ownership'
       path: '/ownership'
@@ -755,6 +774,7 @@ interface AppRouteChildren {
   AppLegalRoute: typeof AppLegalRoute
   AppMediaRoute: typeof AppMediaRoute
   AppMeetingsRoute: typeof AppMeetingsRoute
+  AppNetworkRoute: typeof AppNetworkRoute
   AppOwnershipRoute: typeof AppOwnershipRoute
   AppRaiseRoute: typeof AppRaiseRoute
   AppRoutinesRoute: typeof AppRoutinesRoute
@@ -784,6 +804,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLegalRoute: AppLegalRoute,
   AppMediaRoute: AppMediaRoute,
   AppMeetingsRoute: AppMeetingsRoute,
+  AppNetworkRoute: AppNetworkRoute,
   AppOwnershipRoute: AppOwnershipRoute,
   AppRaiseRoute: AppRaiseRoute,
   AppRoutinesRoute: AppRoutinesRoute,

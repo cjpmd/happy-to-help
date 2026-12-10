@@ -71,7 +71,7 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 | 27–28 | Data room | — | Paused by the owner |
 | 29 | SEIS/EIS, resolutions and readiness (equity parts) | `phase-29-readiness` | Done (awaiting review) |
 | 30 | Spinout mode and institutions | `phase-30-spinouts` | Done (awaiting review) |
-| 31 | co-fndr links | `phase-31-cofndr-links` | To do |
+| 31 | co-fndr links | `phase-31-cofndr-links` | Done (awaiting review) |
 | — | Social and ads hub with an AI assistant (monthly AI allowance, Meta and Google Ads adapters flagged off) | to be planned after 31 | To do |
 
 ### Phase 25 (finished 10 Dec 2026)
@@ -99,6 +99,13 @@ Plan: `docs/CAP-TABLE-DATA-ROOM.md` (approved 10 Dec 2026; the data room, Phases
 - **Migration:** `20261214100000_spinouts.sql`: `institutions`, `institution_members`, `cohorts.institution_id` (backfilled), `spinout_terms`, `spinout_consents`, `institution_sharing`, the access helpers, and the RPCs `create_institution`, `add_institution_member`, `save_spinout_terms`, `request_spinout_consent`, `decide_spinout_consent`, `set_institution_sharing`, `spinout_cap_summary` and `institution_portfolio` (D124). The seed links Taybridge University to the cohort, makes Dr Morag Fraser its TTO, and turns Kelpie Energy into a spinout (10% university stake, an IP licence, a pending consent request).
 - **App:** Raise → **Spinout** for founders (the stake against what was agreed and published guidance, the terms form, consent requests, the sharing switch) and a new **/institution** page for university staff, in the Cohort nav (portfolio, consent decisions for the TTO, each spinout's terms). Logic in `src/lib/spinouts.ts`, mirrored in both stores.
 - **Tests:** `29_spinouts.test.sql` (24 checks: admin-only setup, founders' terms, staff can't read the cap table's tables, the summary's figures, only the TTO decides, portfolio access and sharing) and the read matrix for the three company tables; `src/test/spinouts.test.ts` (6). 2,505 pgTAP checks, 274 app tests, typecheck, lint (22 old warnings), build and `check:fit` pass. Tried in the browser: a founder's Spinout tab, and Morag giving consent from /institution.
+
+### Phase 31 (finished 10 Dec 2026)
+
+- **Migration:** `20261215100000_network_links.sql`: `founder_vesting` (founders only), `network_connections` (founders only), `network_requests` (founders and teammates), the investment-promotion guard, and the RPCs `save_founder_vesting`, `delete_founder_vesting`, `save_network_request`, `delete_network_request`, `connect_network`, `disconnect_network`, `submit_network_request`, `close_network_request`, plus `network_outbox` and `record_network_sync` for the service role (D125). The seed gives StudyBuddy's founders vesting and two draft requests.
+- **App:** Raise → Options gets **Founder vesting** with "Draft co-founder agreement" (into Documents). A new **co-fndr** page (`/network`, in Departments when the network flag is on, and in the demo): Network Connect consent, requests for co-founders, roles, student projects and expert help, and sending, closing and withdrawing. `docs/network/connect-api.md` is the contract for co-fndr's side.
+- **Tests:** `30_network_links.test.sql` (21 checks) and the read matrix; `src/test/network.test.ts` (6).
+- **Mocked:** the sync to co-fndr (`network_outbox` → co-fndr API) needs co-fndr's endpoint and a shared signing key (HANDOFF); in the demo a sent request shows as live straight away.
 
 ## Crew phases (20–24, started 9 Nov 2026)
 

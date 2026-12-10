@@ -12,7 +12,7 @@ language sql
 immutable
 as $$
   select array['voice_sources', 'voice_edit_events', 'captures', 'transcripts', 'extracted_items',
-    'ideas', 'commitments', 'feedback', 'consents', 'current_consents', 'leads', 'subscriptions', 'integration_settings', 'briefs', 'inbox_items', 'feedback_requests', 'bot_runs', 'calendar_connections', 'calendar_events', 'notetaker_series', 'call_sessions']
+    'ideas', 'commitments', 'feedback', 'consents', 'current_consents', 'leads', 'subscriptions', 'integration_settings', 'briefs', 'inbox_items', 'feedback_requests', 'bot_runs', 'calendar_connections', 'calendar_events', 'notetaker_series', 'call_sessions', 'network_requests']
 $$;
 
 -- Expected readers of each company's data.
@@ -27,7 +27,7 @@ as $$
     -- Platform errors: admins only.
     when p_table = 'error_events' then p_person = 'admin'
     -- The cap table: founders only (D116).
-    when p_table in ('share_classes', 'stakeholders', 'equity_events', 'option_schemes', 'option_grants', 'instruments', 'round_scenarios', 'company_tax_relief', 'spinout_terms', 'spinout_consents', 'institution_sharing') then
+    when p_table in ('share_classes', 'stakeholders', 'equity_events', 'option_schemes', 'option_grants', 'instruments', 'round_scenarios', 'company_tax_relief', 'spinout_terms', 'spinout_consents', 'institution_sharing', 'founder_vesting', 'network_connections') then
       case p_company
         when 'company_a' then p_person = 'founder'
         when 'company_b' then p_person = 'founder_b'

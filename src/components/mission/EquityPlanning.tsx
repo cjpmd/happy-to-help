@@ -54,6 +54,8 @@ import {
   type SchemeKind,
 } from "@/lib/equityModel";
 import { fmtDate, gbp } from "@/lib/format";
+import { founderVestedAsAt, LEAVER_LABELS, type FounderVesting } from "@/lib/network";
+import { equityDeltas } from "@/lib/equity";
 import { Panel, Pill, Readout } from "./primitives";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -322,6 +324,8 @@ function Options() {
         )}
       </Panel>
 
+      <FounderVestingPanel />
+
       {fd.holders.length > 0 && (
         <Panel title="Fully diluted by holder" bodyClassName="px-0">
           <Table>
@@ -375,6 +379,167 @@ function Options() {
       <GrantActionDialog acting={acting} onClose={() => setActing(null)} />
       <ConvertDialog instrument={converting} onClose={() => setConverting(null)} />
     </div>
+  );
+}
+
+// Founders' own shares, vesting (Phase 31). Unvested shares are what a leaver may give back.
+function FounderVestingPanel() {
+  const { db, companyId, now, saveFounderVesting, deleteFounderVesting, draftFounderAgreement } =
+    useStore();
+  const today = isoDay(now);
+  const founders = db.stakeholders.filter((s) => s.company_id === companyId && s.is_founder);
+  const held = new Map<string, number>();
+  for (const d of equityDeltas(db.equity_events, companyId))
+    held.set(d.stakeholder_id, (held.get(d.stakeholder_id) ?? 0) + d.delta);
+  const [editing, setEditing] = useState<Omit<FounderVesting, "id" | "company_id"> | null>(null);
+  if (!founders.length) return null;
+  return (
+    <Panel
+      title="Founder vesting"
+      action={
+        <Button size="sm" variant="outline" onClick={() => void draftFounderAgreement(companyId)}>
+          Draft co-founder agreement
+        </Button>
+      }
+    >
+      <p className="mb-2 text-sm text-muted-foreground">
+        Investors expect founders' shares to vest, so a co-founder who leaves early doesn't keep
+        everything. The agreement is drafted into Documents from what's here.
+      </p>
+      <ul className="divide-y">
+        {founders.map((f) => {
+          const v = db.founder_vesting.find((x) => x.stakeholder_id === f.id);
+          return (
+            <li key={f.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
+              <span className="min-w-40 font-medium">{f.name}</span>
+              {v ? (
+                <span className="flex-1 text-muted-foreground">
+                  {fmtShares(founderVestedAsAt(v, today))} of {fmtShares(v.shares)} vested ·{" "}
+                  {v.total_months} months from {fmtDate(v.vesting_start)}, {v.cliff_months}-month
+                  cliff · {LEAVER_LABELS[v.leaver_terms]}
+                </span>
+              ) : (
+                <span className="flex-1 text-muted-foreground">No vesting</span>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  setEditing(
+                    v
+                      ? {
+                          stakeholder_id: v.stakeholder_id,
+                          shares: v.shares,
+                          vesting_start: v.vesting_start,
+                          cliff_months: v.cliff_months,
+                          total_months: v.total_months,
+                          leaver_terms: v.leaver_terms,
+                          note: v.note,
+                        }
+                      : {
+                          stakeholder_id: f.id,
+                          shares: held.get(f.id) ?? 0,
+                          vesting_start: today,
+                          cliff_months: 12,
+                          total_months: 48,
+                          leaver_terms: "good_bad",
+                          note: "",
+                        },
+                  )
+                }
+              >
+                {v ? "Change" : "Add vesting"}
+              </Button>
+              {v && (
+                <Button size="sm" variant="ghost" onClick={() => void deleteFounderVesting(f.id)}>
+                  Remove
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {editing && (
+        <div className="mt-2 grid gap-3 rounded-card border p-3 sm:grid-cols-5">
+          <Field id="fv-shares" label="Shares vesting">
+            <Input
+              id="fv-shares"
+              inputMode="numeric"
+              value={String(editing.shares)}
+              onChange={(e) =>
+                setEditing({ ...editing, shares: Number(e.target.value.replace(/[^\d]/g, "")) })
+              }
+            />
+          </Field>
+          <Field id="fv-start" label="From">
+            <Input
+              id="fv-start"
+              type="date"
+              value={editing.vesting_start}
+              onChange={(e) => setEditing({ ...editing, vesting_start: e.target.value })}
+            />
+          </Field>
+          <Field id="fv-cliff" label="Cliff (months)">
+            <Input
+              id="fv-cliff"
+              inputMode="numeric"
+              value={String(editing.cliff_months)}
+              onChange={(e) =>
+                setEditing({
+                  ...editing,
+                  cliff_months: Number(e.target.value.replace(/[^\d]/g, "")),
+                })
+              }
+            />
+          </Field>
+          <Field id="fv-total" label="Over (months)">
+            <Input
+              id="fv-total"
+              inputMode="numeric"
+              value={String(editing.total_months)}
+              onChange={(e) =>
+                setEditing({
+                  ...editing,
+                  total_months: Number(e.target.value.replace(/[^\d]/g, "")),
+                })
+              }
+            />
+          </Field>
+          <Field id="fv-leaver" label="Leaver terms">
+            <Select
+              value={editing.leaver_terms}
+              onValueChange={(v) =>
+                setEditing({ ...editing, leaver_terms: v as FounderVesting["leaver_terms"] })
+              }
+            >
+              <SelectTrigger id="fv-leaver">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.keys(LEAVER_LABELS) as FounderVesting["leaver_terms"][]).map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {LEAVER_LABELS[k]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <div className="flex gap-2 sm:col-span-5">
+            <Button
+              size="sm"
+              onClick={() =>
+                void saveFounderVesting(companyId, editing).then((ok) => ok && setEditing(null))
+              }
+            >
+              Save vesting
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+    </Panel>
   );
 }
 

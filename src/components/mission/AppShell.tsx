@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Check, ChevronsUpDown, LogOut, Menu, Moon, Plus, Sun } from "lucide-react";
 import { useBalance, useCompany, useMyCompanies, useStore } from "@/lib/store";
+import { FLAGS } from "@/lib/flags";
 import { isLowBalance, PLANS } from "@/lib/credits";
 import { num } from "@/lib/format";
 import { BrandLogo } from "./primitives";
@@ -34,6 +35,8 @@ const departments = [
   { to: "/legal", label: "Stay legal" },
   { to: "/raise", label: "Raise" },
 ] as const;
+
+const networkNav = { to: "/network", label: "co-fndr" } as const;
 
 const accountNav = [
   { to: "/team", label: "Team" },
@@ -87,10 +90,13 @@ function MainNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
 
 function Departments({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const active = useActive();
+  const { mode } = useStore();
+  // Phase 31: co-fndr only when the platform switches the network on (and in the demo), D125.
+  const items = FLAGS.network || mode === "demo" ? [...departments, networkNav] : departments;
   return (
     <div className="flex flex-col gap-0.5">
       <div className={groupLabel}>Departments</div>
-      {departments.map((i) => (
+      {items.map((i) => (
         <Link
           key={i.to}
           to={i.to}
