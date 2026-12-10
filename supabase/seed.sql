@@ -549,3 +549,10 @@ where exists (
 -- Crew (Phase 20): every company got its Starter crew when it was inserted; the seeded runs
 -- above have no agent yet, so attribute them the same way the migration backfilled real ones.
 do $$ begin perform private.attribute_runs(); end $$;
+
+-- Studio allowance (Phase S1): each paid plan's monthly allowance, expiring with its plan credits.
+insert into public.credit_ledger (company_id, entry_type, amount, note, bucket, expires_at, created_at)
+select l.company_id, 'grant', case l.amount when 1500 then 300 when 5000 then 1000 else 3000 end,
+  replace(l.note, 'monthly grant', 'studio allowance'), 'studio', l.expires_at, l.created_at
+from public.credit_ledger l
+where l.bucket = 'plan' and l.entry_type = 'grant' and l.note like '% plan — monthly grant';
