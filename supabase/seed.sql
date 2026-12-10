@@ -549,3 +549,39 @@ where exists (
 -- Crew (Phase 20): every company got its Starter crew when it was inserted; the seeded runs
 -- above have no agent yet, so attribute them the same way the migration backfilled real ones.
 do $$ begin perform private.attribute_runs(); end $$;
+
+-- Cap table (Phase 25): StudyBuddy's founders took subscriber shares on incorporation, an angel
+-- came in under SEIS last week (its SH01 is due), and a syndicate's allotment is still a draft.
+do $$
+declare
+  c uuid := 'c0000000-0000-4000-8000-000000000001';
+  me uuid := 'a0000000-0000-4000-8000-000000000001';
+  cls uuid;
+  aisha uuid;
+  ewan uuid;
+  fiona uuid;
+  tay uuid;
+  sh01 uuid;
+begin
+  insert into public.share_classes (company_id, name, nominal_value_pence, created_by) values (c, 'Ordinary', 0.01, me) returning id into cls;
+  insert into public.stakeholders (company_id, kind, name, email, is_founder, created_by)
+    values (c, 'person', 'Aisha Grant', 'aisha.grant@example.com', true, me) returning id into aisha;
+  insert into public.stakeholders (company_id, kind, name, email, is_founder, created_by)
+    values (c, 'person', 'Ewan Doig', 'ewan.doig@example.com', true, me) returning id into ewan;
+  insert into public.stakeholders (company_id, kind, name, email, created_by)
+    values (c, 'person', 'Fiona Lamb', 'fiona.lamb@example.com', me) returning id into fiona;
+  insert into public.stakeholders (company_id, kind, name, email, created_by)
+    values (c, 'entity', 'Tay Angels Syndicate', '', me) returning id into tay;
+  insert into public.compliance_items (company_id, title, category, due_date, status, statutory)
+    values (c, format('File SH01 (return of allotment) for shares allotted on %s', to_char(current_date - 7, 'FMDD Mon YYYY')),
+      'Companies House', (current_date - 7 + interval '1 month')::date, 'upcoming', true) returning id into sh01;
+  insert into public.equity_events (company_id, kind, effective_date, share_class_id, to_stakeholder_id, quantity,
+    price_per_share_pence, tax_relief, on_incorporation, compliance_item_id, note, status, created_by, recorded_by, recorded_at)
+  values
+    (c, 'allotment', current_date - 29, cls, aisha, 800000, 0.01, 'none', true, null, 'Subscriber shares', 'recorded', me, me, now() - interval '29 days'),
+    (c, 'allotment', current_date - 29, cls, ewan, 200000, 0.01, 'none', true, null, 'Subscriber shares', 'recorded', me, me, now() - interval '29 days'),
+    (c, 'allotment', current_date - 7, cls, fiona, 50000, 100, 'seis', false, sh01, 'Pre-seed angel, SEIS', 'recorded', me, me, now() - interval '7 days');
+  insert into public.equity_events (company_id, kind, effective_date, share_class_id, to_stakeholder_id, quantity,
+    price_per_share_pence, tax_relief, note, created_by)
+  values (c, 'allotment', current_date - 1, cls, tay, 25000, 100, 'pending', 'Syndicate follow-on, waiting on EIS advance assurance', me);
+end $$;

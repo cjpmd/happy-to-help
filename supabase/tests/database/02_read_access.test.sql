@@ -26,6 +26,12 @@ as $$
     when p_table in ('stripe_customers', 'stripe_events', 'integration_secrets', 'schedule_runs') then false
     -- Platform errors: admins only.
     when p_table = 'error_events' then p_person = 'admin'
+    -- The cap table: founders only (D116).
+    when p_table in ('share_classes', 'stakeholders', 'equity_events') then
+      case p_company
+        when 'company_a' then p_person = 'founder'
+        when 'company_b' then p_person = 'founder_b'
+      end
     when p_table = any (pg_temp.private_tables()) then
       case p_company
         when 'company_a' then p_person in ('founder', 'teammate')

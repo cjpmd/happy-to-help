@@ -235,6 +235,11 @@ begin
       values (c, 'meta', 'Fixture ad', 'Hello', 5);
     insert into public.ad_spend_daily (ad_campaign_id, company_id, day, spend_gbp)
       select id, c, '2026-10-01', 1 from public.ad_campaigns where company_id = c;
+    insert into public.share_classes (company_id, name) values (c, 'Ordinary');
+    insert into public.stakeholders (company_id, name, is_founder) values (c, 'Fixture Founder', true);
+    insert into public.equity_events (company_id, kind, effective_date, share_class_id, to_stakeholder_id, quantity, status, recorded_at)
+      select c, 'allotment', '2026-01-05', sc.id, s.id, 1000, 'recorded', now()
+      from public.share_classes sc, public.stakeholders s where sc.company_id = c and s.company_id = c;
   end loop;
 end;
 $$;
