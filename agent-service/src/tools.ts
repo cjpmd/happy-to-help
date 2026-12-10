@@ -953,6 +953,90 @@ TOOLS.push(
     },
   }),
   def({
+    name: "get_readiness_facts",
+    description:
+      "Investor readiness (founders' view): the readiness checks with what to do about each, shares in issue, holders, and money raised in equity, under SEIS and under EIS.",
+    shape: {},
+    readOnly: true,
+    handler: async (ctx) => {
+      const [checks, company, events] = await Promise.all([
+        ctx.db.rpc("equity_readiness", { p_company: ctx.companyId }),
+        ctx.db.from("companies").select("name").eq("id", ctx.companyId).single(),
+        ctx.db
+          .from("equity_events")
+          .select(
+            "id, kind, status, quantity, price_per_share_pence, tax_relief, reverses_event_id, to_stakeholder_id",
+          )
+          .eq("company_id", ctx.companyId),
+      ]);
+      if (checks.error)
+        return { isError: true, text: `Couldn't run the checks: ${checks.error.message}` };
+      const table = await ctx.db.rpc("cap_table_as_at", { p_company: ctx.companyId });
+      const rows = events.data ?? [];
+      const reversed = new Set(rows.map((e) => e.reverses_event_id).filter(Boolean));
+      const live = rows.filter(
+        (e) => e.kind === "allotment" && e.status === "recorded" && !reversed.has(e.id),
+      );
+      const raised = (relief?: string) =>
+        live
+          .filter((e) => !relief || e.tax_relief === relief)
+          .reduce((s, e) => s + Number(e.quantity) * Number(e.price_per_share_pence ?? 0), 0) / 100;
+      const holdings = (table.data ?? []) as { stakeholder_id: string; shares: number }[];
+      return {
+        text: json({
+          company: company.data?.name,
+          checks: checks.data,
+          issued: holdings.reduce((s, h) => s + Number(h.shares), 0),
+          holders: new Set(holdings.map((h) => h.stakeholder_id)).size,
+          raised_gbp: raised(),
+          seis_gbp: raised("seis"),
+          eis_gbp: raised("eis"),
+        }),
+      };
+    },
+  }),
+  def({
+    name: "save_readiness_report",
+    description:
+      'Saves the readiness report as a new version of the company\'s "Investor readiness" document (internal; nothing is sent).',
+    shape: { content: z.string().min(1).max(20000) },
+    readOnly: false,
+    handler: async (ctx, { content }) => {
+      let { data: doc } = await ctx.db
+        .from("documents")
+        .select("id")
+        .eq("company_id", ctx.companyId)
+        .eq("title", "Investor readiness")
+        .maybeSingle();
+      if (!doc) {
+        const made = await ctx.db
+          .from("documents")
+          .insert({ company_id: ctx.companyId, title: "Investor readiness" })
+          .select("id")
+          .single();
+        doc = made.data;
+      }
+      if (!doc) return { isError: true, text: "Couldn't create the document." };
+      const { data: latest } = await ctx.db
+        .from("document_versions")
+        .select("version")
+        .eq("document_id", doc.id)
+        .order("version", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const version = (latest?.version ?? 0) + 1;
+      const { error } = await ctx.db.from("document_versions").insert({
+        document_id: doc.id,
+        company_id: ctx.companyId,
+        version,
+        content,
+        run_id: ctx.runId,
+      });
+      if (error) return { isError: true, text: `Not saved: ${error.message}` };
+      return { text: `Saved as version ${version} of Investor readiness.` };
+    },
+  }),
+  def({
     name: "add_assumptions",
     description:
       "Adds testable assumptions to the evidence board (internal), each with how to test it and what counts as a pass, plus the smoke test to run.",

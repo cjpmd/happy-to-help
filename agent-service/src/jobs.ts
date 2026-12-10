@@ -237,6 +237,18 @@ JOBS["investor_update"] = {
   prompt: () =>
     "Use the investor-update skill: write this month's investor update from the facts and save it as a draft for the founder to send.",
 };
+JOBS["investor_readiness"] = {
+  label: "Investor readiness check",
+  pillar: "raise",
+  tier: "planning",
+  skills: ["investor-readiness"],
+  estimate: 60,
+  cap: 200,
+  maxTurns: 6,
+  tools: ["get_readiness_facts", "save_readiness_report"],
+  prompt: () =>
+    "Use the investor-readiness skill: check the company's cap table, SEIS/EIS and filings, and save the readiness report for the founder.",
+};
 JOBS["evidence_plan"] = {
   label: "Plan the evidence for an idea",
   pillar: "grow",

@@ -88,6 +88,26 @@ describe("investor update and evidence plan", () => {
     expect(count).toBe(0); // nothing is sent
   });
 
+  it("writes the investor readiness report from the readiness checks (Phase 29)", async () => {
+    const res = await run("investor_readiness");
+    expect(res.outcome).toBe("done");
+    const { data: doc } = await db
+      .from("documents")
+      .select("id, document_versions(content)")
+      .eq("company_id", CROFT)
+      .eq("title", "Investor readiness")
+      .single();
+    const versions = doc!.document_versions as { content: string }[];
+    expect(versions[versions.length - 1]!.content).toMatch(
+      /^# Investor readiness: .+\nChecked .+ of 9 checks pass/,
+    );
+    const { count } = await db
+      .from("approvals")
+      .select("id", { count: "exact", head: true })
+      .eq("run_id", res.runId!);
+    expect(count).toBe(0); // internal only
+  });
+
   it("turns an idea into assumptions on the evidence board", async () => {
     expect(
       (await run("evidence_plan", { target: `Seasonal veg boxes for offices ${RUN}` })).outcome,

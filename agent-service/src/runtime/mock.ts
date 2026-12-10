@@ -12,6 +12,7 @@ import { evidencePlanFor, investorUpdate, type Deadline } from "../../../src/lib
 import { draftReply, triageMessage } from "../../../src/lib/inbox.js";
 import { draftPublicReply, reviewTriage } from "../../../src/lib/listening.js";
 import { plainAsset, plainPlan } from "../../../src/lib/campaigns.js";
+import { readinessReport, type ReadinessCheck } from "../../../src/lib/readiness.js";
 
 interface Post {
   channel: string;
@@ -257,6 +258,28 @@ export const mockRuntime: AgentRuntime = {
         };
         const r = await step("add_compliance_items", { items: c.usual_uk_deadlines });
         return done(`I checked your compliance calendar. ${r.text}`);
+      }
+
+      case "investor_readiness": {
+        const f = JSON.parse((await step("get_readiness_facts")).text) as {
+          company: string;
+          checks: ReadinessCheck[];
+          issued: number;
+          holders: number;
+          raised_gbp: number;
+          seis_gbp: number;
+          eis_gbp: number;
+        };
+        const today = new Date().toISOString().slice(0, 10);
+        await step("save_readiness_report", {
+          content: readinessReport(f.company, f.checks, f, today),
+        });
+        const todo = f.checks.filter((c) => !c.ok).length;
+        return done(
+          todo
+            ? `I checked your investor readiness: ${todo} ${todo === 1 ? "thing needs" : "things need"} doing first. The report is in Documents.`
+            : "I checked your investor readiness and everything I look at is in order. The report is in Documents.",
+        );
       }
 
       case "investor_update": {
