@@ -1,5 +1,12 @@
 # Status
 
+## Phase 20: rename and redesign (11 Dec 2026, branch `phase-20-redesign`)
+
+- **Done:** renamed Gumption → cofounderOS (D127). Restyled every screen in co-fndr's Grove look through the shared tokens, type and components (D128); HQ header now leads with a key-information strip. Flight plan behaviour unchanged (arrows, drag, Now, milestone click and keyboard checked). DESIGN.md rewritten.
+- **Checks:** typecheck, lint (0 errors, 22 existing warnings), 284 unit tests, build, and the agent-service typecheck and pure tests pass. Every app route screenshotted at 1440×900, HQ also at 390px and in dark mode. The database-backed agent-service tests need the local Supabase stack, which wasn't available in this session.
+- **Known issues:** a few screens still use ink-filled selected states (Telemetry range buttons, the funnel bar); they read fine but could move to the green. Internal identifiers still say "gumption" by design (D127).
+- **Next:** owner review of the pull request; then a pass on any screen that still feels busy.
+
 ## Final summary (autonomous run, 26–27 Oct 2026)
 
 Every phase in `docs/PHASES.md` (0–19) is built, merged into `develop` with `--no-ff`, and passes the full check suite (`scripts/dev/check-all.sh`: database reset and types, typecheck, lint, unit tests, build, pgTAP, integration, agent-service typecheck and tests, and the live end-to-end test). Nothing is deployed and no real provider is switched on: that's the owner's, step by step, in `docs/HANDOFF.md`. Decisions are in `docs/DECISIONS.md` (D1–D88).
