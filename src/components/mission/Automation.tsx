@@ -47,7 +47,7 @@ export function AutomationPanel() {
                     save({ nightly_cap_credits: n }, "Nightly cap saved");
                 }}
               />
-              CR
+              cr
             </label>
             <Switch
               checked={a.nightly_enabled}

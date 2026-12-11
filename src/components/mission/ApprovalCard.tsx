@@ -212,9 +212,7 @@ export function ApprovalCard({
             <Icon className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="label-caps truncate text-[13px] tracking-[0.14em]">
-              {titles[a.action_type]}
-            </p>
+            <p className="label-caps truncate text-[13px]">{titles[a.action_type]}</p>
             <p className="text-xs text-muted-foreground tabular">
               {num(a.estimated_credits)} credits est.
             </p>

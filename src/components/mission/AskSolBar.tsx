@@ -46,12 +46,9 @@ export function AskSolBar({
     <>
       <form
         onSubmit={submit}
-        className="flex items-center gap-3 rounded-[8px] border bg-surface py-1.5 pl-4 pr-1.5 shadow-card"
+        className="flex items-center gap-3 rounded-tile border border-track bg-surface py-1.5 pl-4 pr-1.5"
       >
-        <label
-          htmlFor={inputId}
-          className="label-caps shrink-0 text-[12px] tracking-[0.16em] text-muted-foreground"
-        >
+        <label htmlFor={inputId} className="shrink-0 font-semibold text-go">
           Ask Sol
         </label>
         <input
@@ -63,10 +60,10 @@ export function AskSolBar({
         />
         {quote.affordable ? (
           <span className="label-caps hidden text-[11px] text-muted-foreground tab:inline">
-            ≈ {chatCost} CR
+            ≈ {chatCost} cr
           </span>
         ) : (
-          <Link to="/billing" className="label-caps text-[11px] text-hold">
+          <Link to="/billing" className="label-caps text-[12.5px] text-hold">
             Top up to ask
           </Link>
         )}

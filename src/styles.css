@@ -1,14 +1,10 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/barlow/latin-500.css";
-@import "@fontsource/barlow/latin-600.css";
-@import "@fontsource/barlow/latin-700.css";
-@import "@fontsource/barlow-semi-condensed/latin-600.css";
-@import "@fontsource/barlow-semi-condensed/latin-700.css";
+@import "@fontsource-variable/archivo/index.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -23,10 +19,12 @@
  * below are aliases of the design tokens, so shadcn/ui picks them up too.
  */
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Barlow", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Barlow Semi Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  /* co-fndr's Grove type: Archivo for text, Newsreader for headings and big
+     numbers, IBM Plex Mono for times, dates and the odd small label. */
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Layout breakpoints from DESIGN.md section 4: the sidebar shows from 700px,
      the HQ grid has three columns from 1100px. */
@@ -47,21 +45,21 @@
   --color-hold: var(--hold);
   --color-hold-bg: var(--hold-bg);
 
-  /* Radius: cards 10px, flight plan 12px, tiles and buttons 6px, pills 4px */
-  --radius-pill: 4px;
-  --radius-tile: 6px;
-  --radius-card: 10px;
-  --radius-hero: 12px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  /* Radius: near-square corners throughout, as on co-fndr. */
+  --radius-pill: 2px;
+  --radius-tile: 2px;
+  --radius-card: 3px;
+  --radius-hero: 3px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
   --radius-lg: var(--radius);
   --radius-xl: var(--radius);
-  --radius-2xl: 12px;
+  --radius-2xl: 3px;
 
   /* Depth: three levels */
   --shadow-tile: var(--shadow-sm);
   --shadow-card: var(--shadow);
-  --shadow-float: var(--shadow);
+  --shadow-float: var(--float);
 
   /* shadcn aliases */
   --color-background: var(--background);
@@ -107,45 +105,43 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Light is the default theme. */
+/* Light is the default theme: warm paper, hairlines, flat colour (co-fndr's Grove). */
 :root {
-  --bg: #f5f4f0;
-  --side: #fbfaf7;
-  --surface: #ffffff;
-  --soft: #f4f3ef;
-  --ink: #16181d;
-  --muted-ink: #5a5e66;
-  --line: #e4e2dc;
-  --track: #dddad2;
-  --go: #1e7a4c;
-  --go-bg: #e8f4ec;
+  --bg: #fbf8f3;
+  --side: #fbf8f3;
+  --surface: #fffefb;
+  --soft: #f6f2ea;
+  --ink: #1f1e1b;
+  --muted-ink: #6a675f;
+  --line: #e8e3d9;
+  --track: #ddd7cb;
+  --go: #00664b;
+  --go-bg: #e3efe8;
   /* The grey midpoint of the sentiment chart (Phase 16). */
-  --sentiment-neutral: #9a9aa3;
-  --hold: #9a4708;
-  --hold-bg: #fdf1e4;
+  --sentiment-neutral: #9c988e;
+  --hold: #8a4b08;
+  --hold-bg: #faebcb;
   /* Errors and destructive confirmations only. */
   --error: #a33a2e;
   --error-bg: #f9eae7;
-  --hero-bg: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+  --hero-bg: linear-gradient(180deg, #fffefb 0%, #fffefb 100%);
 
-  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(22, 24, 29, 0.09);
-  --shadow:
-    0 1px 2px rgba(22, 24, 29, 0.06), 0 4px 8px rgba(22, 24, 29, 0.05),
-    0 16px 32px -12px rgba(22, 24, 29, 0.16);
-  --shadow-hero:
-    0 1px 2px rgba(22, 24, 29, 0.08), 0 8px 16px -4px rgba(22, 24, 29, 0.08),
-    0 30px 60px -18px rgba(22, 24, 29, 0.28);
+  /* Flat by default: hairlines do the work, shadows only for things that float. */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-hero: none;
+  --float: 0 1px 2px rgba(31, 30, 27, 0.06), 0 12px 28px -10px rgba(31, 30, 27, 0.18);
 
   /* Flight plan sky */
-  --star: #16181d;
-  --star-o0: 0.1;
-  --star-o1: 0.18;
-  --star-o2: 0.3;
-  --glow: rgba(22, 24, 29, 0.06);
-  --arc-shadow: rgba(22, 24, 29, 0.22);
+  --star: #1f1e1b;
+  --star-o0: 0.06;
+  --star-o1: 0.1;
+  --star-o2: 0.16;
+  --glow: rgba(31, 30, 27, 0.03);
+  --arc-shadow: rgba(31, 30, 27, 0.1);
   --marker-hollow: var(--surface);
 
-  --radius: 10px;
+  --radius: 3px;
 }
 
 .dark {
@@ -157,8 +153,8 @@
   --muted-ink: #a0a0a8;
   --line: #2a2a2e;
   --track: #3a3a3f;
-  --go: #5bd08f;
-  --go-bg: #0e2318;
+  --go: #4fbf8f;
+  --go-bg: #0d241b;
   --sentiment-neutral: #76767f;
   --hold: #ffb020;
   --hold-bg: #2a1f08;
@@ -181,6 +177,7 @@
   --glow: rgba(240, 240, 250, 0.08);
   --arc-shadow: rgba(0, 0, 0, 0.85);
   --marker-hollow: #000000;
+  --float: 0 12px 28px -10px rgba(0, 0, 0, 0.9);
 }
 
 /* shadcn variables, aliased to the design tokens for both themes. */
@@ -192,8 +189,9 @@
   --card-foreground: var(--ink);
   --popover: var(--surface);
   --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--surface);
+  /* co-fndr green is the action colour (GO, Send, primary buttons). */
+  --primary: var(--go);
+  --primary-foreground: #ffffff;
   --primary-soft: var(--soft);
   --secondary: var(--surface);
   --secondary-foreground: var(--ink);
@@ -213,11 +211,11 @@
   --info-soft: var(--soft);
   --border: var(--line);
   --input: var(--line);
-  --ring: var(--ink);
-  --chart-1: var(--ink);
+  --ring: var(--go);
+  --chart-1: var(--go);
   --chart-2: var(--muted-ink);
   --chart-3: var(--track);
-  --chart-4: var(--go);
+  --chart-4: var(--ink);
   --chart-5: var(--hold);
   --sidebar: var(--side);
   --sidebar-foreground: var(--muted-ink);
@@ -229,20 +227,43 @@
   --sidebar-ring: var(--ink);
 }
 
-/* Barlow labels: uppercase and tracked. Short labels only, never sentences. */
-@utility label-caps {
-  font-family: var(--font-label);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+/* In the dark theme the green is light, so text on it goes dark (WCAG contrast). */
+.dark {
+  --primary-foreground: #06140e;
 }
 
-/* Barlow Semi Condensed display text and big numbers. */
+/* Small labels: quiet, sentence case, medium weight. The name is kept so
+   every existing label picks up the calmer style. */
+@utility label-caps {
+  font-family: var(--font-label);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Monospaced capitals for times, dates and section markers, used sparingly. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Newsreader serif for headings and big numbers. */
 @utility display-num {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Section and card titles: the serif in sentence case. */
+@utility card-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
 }
 
 /* Flight plan card only. Not a theme entry: it would point at itself. */
@@ -262,8 +283,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 14.5px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
   .tabular {

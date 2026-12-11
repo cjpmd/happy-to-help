@@ -66,7 +66,7 @@ export function ReviewCard({ captureId }: { captureId: string }) {
     <section className="rounded-card border bg-card shadow-card" aria-label={FROM[cap.source]}>
       <header className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-3">
         <div>
-          <h2 className="label-caps text-[13px] tracking-[0.16em]">{FROM[cap.source]}</h2>
+          <h2 className="label-caps text-[13px]">{FROM[cap.source]}</h2>
           <p className="text-xs text-muted-foreground">
             {cap.title ? `${cap.title} · ` : ""}
             {fmtDate(cap.created_at)} · {pending.length} to review
@@ -196,7 +196,7 @@ function ItemRow({
         </Pill>
         {item.match_task_id && <Pill tone="success">Updates a task</Pill>}
         {item.kind === "action" && (item.owner === "sol" || owner === "sol") && (
-          <span className="text-[11px] text-muted-foreground">Sol · ≈ {solCost} CR</span>
+          <span className="text-[11px] text-muted-foreground">Sol · ≈ {solCost} cr</span>
         )}
         {item.at_seconds !== undefined && (
           <span className="text-[11px] text-muted-foreground">at {at(item.at_seconds)}</span>
@@ -537,7 +537,7 @@ export function AddMeeting({ onAdded }: { onAdded?: (id: string) => void }) {
           </label>
         )}
         <Button disabled={!ready || busy} onClick={() => void submit()}>
-          Send to Sol{estimate !== null ? ` · ≈ ${estimate} CR` : ""}
+          Send to Sol{estimate !== null ? ` · ≈ ${estimate} cr` : ""}
         </Button>
       </div>
     </Panel>
@@ -608,7 +608,7 @@ export function DebriefRecorder({ onAdded }: { onAdded: (id: string) => void }) 
         disabled={busy || rec.recording || (!rec.result && !text.trim())}
         onClick={() => void send()}
       >
-        Send to Sol{estimate !== null ? ` · ≈ ${estimate} CR` : ""}
+        Send to Sol{estimate !== null ? ` · ≈ ${estimate} cr` : ""}
       </Button>
     </div>
   );

@@ -31,9 +31,9 @@ import { Pill, Readout, Tile } from "./primitives";
 /** Height cap for the HQ arc, so the whole HQ fits a 1440×900 screen. */
 const HQ_ARC_MAX_HEIGHT = 145;
 
-const meta = "label-caps text-[11px] text-muted-foreground";
+const meta = "text-[13px] text-muted-foreground";
 
-/** A card in the HQ grid: Barlow title, optional right-aligned meta label. */
+/** A card in the HQ grid: serif title, optional right-aligned meta label. */
 export function HQCard({
   title,
   meta: metaLabel,
@@ -49,13 +49,10 @@ export function HQCard({
   return (
     <section
       aria-labelledby={id}
-      className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-card border bg-card px-3.5 py-2.5 shadow-card",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-col gap-3 rounded-card border bg-card px-5 py-4", className)}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={id} className="label-caps text-[13px] tracking-[0.16em]">
+        <h2 id={id} className="card-title">
           {title}
         </h2>
         {metaLabel}
@@ -94,7 +91,7 @@ export function FlightPlanCard({
   return (
     <section
       aria-labelledby="hq-flight-plan"
-      className="flex flex-col gap-2.5 rounded-hero border bg-hero px-[18px] pb-4 pt-3.5 shadow-hero"
+      className="flex flex-col gap-3 rounded-hero border bg-card px-5 pb-5 pt-4"
     >
       <FlightPlanArc
         milestones={milestones}
@@ -107,7 +104,7 @@ export function FlightPlanCard({
           if (!readOnly) void navigate({ to: "/flight-plan", search: { m: id } });
         }}
         heading={
-          <h2 id="hq-flight-plan" className="label-caps text-[13px] tracking-[0.16em]">
+          <h2 id="hq-flight-plan" className="card-title text-[24px]">
             Flight plan
           </h2>
         }
@@ -115,7 +112,7 @@ export function FlightPlanCard({
       {tiles.length > 0 && (
         // On short screens the tiles collapse to one line until shown.
         <div className="hidden items-baseline justify-between gap-3 short:flex">
-          <span className="label-caps text-[11px] text-muted-foreground">
+          <span className="label-caps text-[12.5px] text-muted-foreground">
             {stageLabel(c.stage)} tasks · {tileSummary(badges)}
           </span>
           <button
@@ -123,7 +120,7 @@ export function FlightPlanCard({
             aria-expanded={showTiles}
             aria-controls={tilesId}
             onClick={() => setShowTiles((v) => !v)}
-            className="label-caps text-[11px] hover:opacity-80"
+            className="label-caps text-[12.5px] hover:opacity-80"
           >
             {showTiles ? "Hide tasks" : "Show tasks"}
           </button>
@@ -267,16 +264,16 @@ export function GoNoGoCard({
         <Tile className="flex flex-col gap-1">
           <div className="flex flex-wrap justify-between gap-x-2">
             <span className={meta}>
-              {approvalLabel(first)} · ≈ {num(first.estimated_credits)} CR
+              {approvalLabel(first)} · ≈ {num(first.estimated_credits)} cr
             </span>
             {!affordable ? (
-              <span className="label-caps text-[11px] text-hold">Not enough credits</span>
+              <span className="label-caps text-[12.5px] text-hold">Not enough credits</span>
             ) : flags(first) ? (
-              <span className="label-caps text-[11px] text-hold">
+              <span className="label-caps text-[12.5px] text-hold">
                 {flags(first)} {flags(first) === 1 ? "claim" : "claims"} flagged
               </span>
             ) : approvalText(first) ? (
-              <span className="label-caps text-[11px] text-go">✓ Claims check passed</span>
+              <span className="label-caps text-[12.5px] text-go">✓ Claims check passed</span>
             ) : null}
           </div>
           <p className="line-clamp-2 text-[13px] leading-snug">“{approvalPreview(first)}”</p>
@@ -316,7 +313,7 @@ export function GoNoGoCard({
                 <span className={cn(meta, "shrink-0", flags(a) && "text-hold")}>
                   {flags(a)
                     ? `${flags(a)} ${flags(a) === 1 ? "claim" : "claims"} flagged`
-                    : `≈ ${num(a.estimated_credits)} CR`}
+                    : `≈ ${num(a.estimated_credits)} cr`}
                 </span>
               </Link>
             </li>
@@ -444,7 +441,7 @@ export function VehicleCard({ companyId }: { companyId: string }) {
       }
     >
       <div className="overflow-hidden rounded-tile border">
-        <div className="bg-soft px-2.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <div className="label-mono bg-soft px-2.5 py-1.5 text-[11px] text-muted-foreground">
           Preview · {c.name}
         </div>
         <div className="flex flex-col gap-1.5 px-3 py-2.5" aria-hidden="true">
@@ -501,7 +498,7 @@ export function ChannelsCard({
                 <Link
                   to={r.action.to}
                   search={r.action.search}
-                  className="label-caps text-[11px] hover:opacity-80"
+                  className="label-caps text-[12.5px] hover:opacity-80"
                 >
                   {r.action.label}
                 </Link>
@@ -529,7 +526,7 @@ export function OvernightBurnCard({ companyId }: { companyId: string }) {
           className={cn(meta, "hover:text-ink")}
           aria-label={`${num(burn.total)} credits in the last 24 hours. Open the log`}
         >
-          {num(burn.total)} CR ›
+          {num(burn.total)} cr ›
         </Link>
       }
     >
@@ -542,9 +539,9 @@ export function OvernightBurnCard({ companyId }: { companyId: string }) {
               <span className="text-xs text-muted-foreground tabular">{r.time}</span>
               <span className="truncate">{r.task}</span>
               {r.state === "refunded" ? (
-                <span className="label-caps text-[11px] tracking-[0.1em] text-go">Refunded</span>
+                <span className="label-caps text-[12.5px] text-go">Refunded</span>
               ) : r.state === "running" ? (
-                <span className="label-caps text-[11px] tracking-[0.1em]">Running</span>
+                <span className="label-caps text-[12.5px]">Running</span>
               ) : (
                 <span className="text-xs text-muted-foreground tabular">{num(r.credits)}</span>
               )}
@@ -571,7 +568,7 @@ export function NextWindowsCard({ companyId }: { companyId: string }) {
               <dt className="truncate">{r.title}</dt>
               <dd
                 className={cn(
-                  "label-caps text-[11px]",
+                  "label-caps text-[12.5px]",
                   r.tone === "destructive"
                     ? "text-destructive"
                     : r.tone === "warning"
@@ -669,7 +666,7 @@ export function InboxCard({ companyId }: { companyId: string }) {
               </dt>
               <dd
                 className={cn(
-                  "label-caps text-[11px]",
+                  "label-caps text-[12.5px]",
                   t.hours >= 24 ? "text-hold" : "text-muted-foreground",
                 )}
               >

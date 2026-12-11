@@ -157,7 +157,7 @@ function Inbox() {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(i.status === "new" || i.status === "waiting_for_budget") && (
                     <Button size="sm" variant="outline" onClick={() => void processInboxItem(i.id)}>
-                      Let Sol handle it · ≈ {cost} CR
+                      Let Sol handle it · ≈ {cost} cr
                     </Button>
                   )}
                   {i.status === "awaiting_approval" && (

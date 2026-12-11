@@ -121,7 +121,7 @@ function CrewCard({
         <div className="flex items-start gap-2.5">
           <Monogram name={agent.name} />
           <div className="min-w-0 flex-1">
-            <div className="label-caps truncate text-[13px] tracking-[0.14em]">{agent.name}</div>
+            <div className="label-caps truncate text-[13px]">{agent.name}</div>
             <div className="truncate text-xs text-muted-foreground">{agent.role}</div>
           </div>
           {level !== null && (
@@ -176,7 +176,7 @@ function FlightDirector({
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <SolAvatar size={44} status={solState} />
           <div className="min-w-0">
-            <div className="label-caps text-[13px] tracking-[0.16em]">Sol · Flight director</div>
+            <div className="label-caps text-[13px]">Sol · Flight director</div>
             <p className="text-sm text-muted-foreground">
               {working} of {onDuty} crew working
               {waiting > 0 && (
@@ -192,7 +192,7 @@ function FlightDirector({
         </div>
         <dl className="grid grid-cols-3 gap-2 sm:w-[420px]">
           <Tile>
-            <dt className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">
+            <dt className="label-caps text-[12.5px] text-muted-foreground">
               {agent.outcome_metric.label}
             </dt>
             <dd className="display-num text-[26px]">
@@ -200,15 +200,11 @@ function FlightDirector({
             </dd>
           </Tile>
           <Tile>
-            <dt className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">
-              Last run
-            </dt>
+            <dt className="label-caps text-[12.5px] text-muted-foreground">Last run</dt>
             <dd className="mt-1.5 text-sm">{sinceLabel(stat?.last_run_at ?? null, now)}</dd>
           </Tile>
           <Tile>
-            <dt className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">
-              Credits · month
-            </dt>
+            <dt className="label-caps text-[12.5px] text-muted-foreground">Credits · month</dt>
             <dd className="display-num text-[26px]">
               {(stat?.credits_month ?? 0).toLocaleString("en-GB")}
             </dd>
@@ -231,7 +227,7 @@ function Joining({ entries }: { entries: RosterEntry[] }) {
           className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90"
           aria-hidden="true"
         />
-        <h2 className="label-caps text-[13px] tracking-[0.16em]">Joining your crew</h2>
+        <h2 className="label-caps text-[13px]">Joining your crew</h2>
         <span className="text-xs text-muted-foreground">{entries.length}</span>
         <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">
           Ready once there's something for them to work with
@@ -262,7 +258,7 @@ function Joining({ entries }: { entries: RosterEntry[] }) {
                 <a href={catalogue.needs.route}>{catalogue.needs.action}</a>
               </Button>
             ) : (
-              <span className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground sm:self-center">
+              <span className="label-caps text-[12.5px] text-muted-foreground sm:self-center">
                 {agent.status === "locked" ? "Locked" : "Not available yet"}
               </span>
             )}
@@ -340,9 +336,7 @@ function AgentSheet({
                 <Monogram name={agent.name} size={40} />
               )}
               <div className="min-w-0">
-                <SheetTitle className="label-caps text-[15px] tracking-[0.14em]">
-                  {agent.name}
-                </SheetTitle>
+                <SheetTitle className="label-caps text-[15px]">{agent.name}</SheetTitle>
                 <SheetDescription>
                   {agent.role} · {PILLAR_LABEL[agent.crew_pillar]}
                 </SheetDescription>
@@ -490,10 +484,7 @@ export function CrewRoster({ companyId }: { companyId: string }) {
       )}
       {crew.pillars.map((g) => (
         <section key={g.pillar} aria-labelledby={`crew-${g.pillar}`}>
-          <h2
-            id={`crew-${g.pillar}`}
-            className="label-caps mb-2 text-[13px] tracking-[0.16em] text-muted-foreground"
-          >
+          <h2 id={`crew-${g.pillar}`} className="label-caps mb-2 text-[13px] text-muted-foreground">
             {PILLAR_LABEL[g.pillar]}
           </h2>
           <ul className="grid gap-3 tab:grid-cols-2 desk:grid-cols-3">

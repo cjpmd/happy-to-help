@@ -27,7 +27,7 @@ function Approvals() {
         title="Approvals"
         description={
           pending.length || reviews.length
-            ? `${pending.length + reviews.length} waiting · ≈ ${num(total)} CR if all get a GO`
+            ? `${pending.length + reviews.length} waiting · ≈ ${num(total)} cr if all get a GO`
             : "Nothing waiting on you."
         }
       />

@@ -77,7 +77,7 @@ export function BrandLogo({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "block px-2 py-1 font-display text-[17px] font-bold uppercase tracking-[0.3em]",
+        "block px-2 py-1 font-sans text-[21px] font-bold tracking-[-0.04em]",
         className,
       )}
     >
@@ -91,11 +91,11 @@ type Tone = "neutral" | "primary" | "success" | "warning" | "destructive" | "inf
 // red = an error. "primary" and "info" are the outlined "in progress" style.
 const tones: Record<Tone, string> = {
   neutral: "bg-muted text-muted-foreground",
-  primary: "border border-ink text-ink",
+  primary: "border border-track text-ink",
   success: "bg-go-bg text-go",
   warning: "bg-hold-bg text-hold",
   destructive: "bg-destructive-soft text-destructive",
-  info: "border border-ink text-ink",
+  info: "border border-track text-ink",
 };
 export function Pill({
   tone = "neutral",
@@ -109,7 +109,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "label-caps inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] leading-[1.35]",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2 py-0.5 text-[12px] font-medium leading-[1.4]",
         tones[tone],
         className,
       )}
@@ -179,14 +179,14 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("rounded-card border bg-card shadow-card", className)}>
+    <section className={cn("rounded-card border bg-card", className)}>
       {title && (
-        <header className="flex items-baseline justify-between gap-2 px-3.5 pt-3">
-          <h2 className="label-caps text-[13px] tracking-[0.16em]">{title}</h2>
+        <header className="flex items-baseline justify-between gap-2 px-4 pt-3.5">
+          <h2 className="card-title">{title}</h2>
           {action}
         </header>
       )}
-      <div className={cn("px-3.5 pb-3 pt-2", !title && "pt-3", bodyClassName)}>{children}</div>
+      <div className={cn("px-4 pb-4 pt-2", !title && "pt-4", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -203,9 +203,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="display-num text-[40px] uppercase leading-[0.95] tracking-[0.02em]">
-          {title}
-        </h1>
+        <h1 className="display-num text-[40px] leading-[1.08]">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions}
@@ -213,12 +211,12 @@ export function PageHeader({
   );
 }
 
-// A tile inside a card: soft background, small depth.
+// A tile inside a card: a flat block of soft paper.
 export function Tile({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-tile bg-soft p-2.5 shadow-tile", className)}>{children}</div>;
+  return <div className={cn("rounded-tile bg-soft p-3", className)}>{children}</div>;
 }
 
-// A labelled big number: Barlow label above a Barlow Semi Condensed figure.
+// A labelled big number: a quiet label above a Newsreader figure.
 export function Readout({
   label,
   value,
@@ -236,7 +234,7 @@ export function Readout({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">{label}</div>
+      <div className="text-[13px] text-muted-foreground">{label}</div>
       <div
         className={cn(
           "display-num",
@@ -244,7 +242,7 @@ export function Readout({
         )}
       >
         {value}
-        {unit && <span className="text-[16px] text-muted-foreground"> {unit}</span>}
+        {unit && <span className="font-sans text-[14px] text-muted-foreground"> {unit}</span>}
       </div>
       {note && <div className="text-xs">{note}</div>}
     </div>

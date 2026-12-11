@@ -25,9 +25,7 @@ export function BriefCard({ companyId }: { companyId: string }) {
       >
         <X className="h-3.5 w-3.5" />
       </Button>
-      <h2 className="label-caps text-[12px] tracking-[0.16em] text-muted-foreground">
-        Morning brief
-      </h2>
+      <h2 className="label-caps text-[13px] text-muted-foreground">Morning brief</h2>
       <p className="mt-1.5 whitespace-pre-line pr-6 text-sm leading-relaxed">{brief.content}</p>
     </section>
   );

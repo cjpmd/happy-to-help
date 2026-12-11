@@ -95,7 +95,7 @@ export function CompanyHQ({
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className="flex flex-col gap-6">
       <MissionHeader
         companyId={companyId}
         readOnly={readOnly}
@@ -114,7 +114,7 @@ export function CompanyHQ({
       )}
       {/* Start up companies steer by the flight plan; Keep going ones by leads and replies. */}
       {!keepGoing && <FlightPlanCard companyId={companyId} readOnly={readOnly} />}
-      <div className="grid items-start gap-3 tab:grid-cols-2 desk:grid-cols-3">
+      <div className="grid items-start gap-5 tab:grid-cols-2 desk:grid-cols-3">
         {layout
           .filter((w) => w.visible)
           .map((w) => (

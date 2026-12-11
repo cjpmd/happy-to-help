@@ -77,7 +77,7 @@ function FlightPlan() {
                     phase={stageLabel(c.stage)}
                     onSelectMilestone={setSelected}
                     heading={
-                      <h2 id="fp-heading" className="label-caps text-[13px] tracking-[0.16em]">
+                      <h2 id="fp-heading" className="label-caps text-[13px]">
                         Flight plan
                       </h2>
                     }

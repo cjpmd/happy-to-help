@@ -119,9 +119,9 @@ export function SolChat({
             </Button>
           </div>
           <p className="px-2 pt-1 text-[10px] text-muted-foreground">
-            ≈ {chatCost} CR ·{" "}
+            ≈ {chatCost} cr ·{" "}
             {quote.affordable
-              ? `${quote.after.toLocaleString("en-GB")} CR left after`
+              ? `${quote.after.toLocaleString("en-GB")} cr left after`
               : "Insufficient credits"}{" "}
             {!quote.affordable && (
               <Link to="/billing" className="text-primary underline">
