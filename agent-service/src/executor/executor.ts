@@ -633,7 +633,7 @@ export async function executeApproval(deps: ExecutorDeps, a: Approval): Promise<
       .from("ad_campaigns")
       .update({ status: "declined", paused_reason: "Paid ads aren't switched on yet" })
       .eq("id", String((a.payload as Record<string, unknown>)["ad_campaign_id"]));
-    return block(db, a, "paid ads aren't switched on for Gumption yet.", false);
+    return block(db, a, "paid ads aren't switched on for cofounderOS yet.", false);
   }
   if (
     a.action_type === "send_email" &&

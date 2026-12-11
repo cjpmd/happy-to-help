@@ -1,6 +1,6 @@
-# Gumption
+# cofounderOS
 
-Gumption (working name) helps early-stage founders run their startup with an AI cofounder, Sol, powered by Claude. Sol does marketing, admin, compliance and simple website builds overnight; founders approve every external action; university and incubator mentors oversee their cohorts.
+cofounderOS (formerly Gumption) helps early-stage founders run their startup with an AI cofounder, Sol, powered by Claude. Sol does marketing, admin, compliance and simple website builds overnight; founders approve every external action; university and incubator mentors oversee their cohorts.
 
 The product name lives in one place: `src/lib/brand.ts`.
 
