@@ -292,7 +292,7 @@ function AttributionPanel() {
                 <td className="px-4 py-2.5 text-right tabular">{r.customers}</td>
                 <td className="px-4 py-2.5 text-right tabular">
                   {r.cost_per_lead_gbp !== null
-                    ? `£${r.cost_per_lead_gbp.toFixed(2)} · ${r.cost_per_lead_credits} CR`
+                    ? `£${r.cost_per_lead_gbp.toFixed(2)} · ${r.cost_per_lead_credits} cr`
                     : "—"}
                 </td>
               </tr>
@@ -676,7 +676,7 @@ export function AttributionCard({ companyId }: { companyId: string }) {
     <HQCard
       title="Campaigns"
       meta={
-        <span className="label-caps text-[11px] text-muted-foreground tabular">
+        <span className="label-caps text-[12.5px] text-muted-foreground tabular">
           {total.clicks} → {total.leads} → {total.customers}
         </span>
       }

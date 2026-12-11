@@ -33,9 +33,7 @@ function TrendChart({ trend }: { trend: Trend }) {
   return (
     <figure className="rounded-tile bg-soft p-3 shadow-tile">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">
-          {trend.label}
-        </span>
+        <span className="label-caps text-[12.5px] text-muted-foreground">{trend.label}</span>
         <span className="display-num text-[26px] leading-none">
           {fmtValue(trend, active?.value ?? trend.total)}
         </span>

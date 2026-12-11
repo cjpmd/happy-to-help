@@ -85,7 +85,7 @@ export function checkRules(
     if (daily > limits.adMaxDailyGbp)
       return {
         ok: false,
-        reason: `Daily ad budgets are capped at £${limits.adMaxDailyGbp} on Gumption.`,
+        reason: `Daily ad budgets are capped at £${limits.adMaxDailyGbp} on cofounderOS.`,
         needsFounder: false,
       };
   }
@@ -110,7 +110,7 @@ export function checkRules(
     if (cap > limits.adMaxDailyGbp)
       return {
         ok: false,
-        reason: `Daily ad budgets are capped at £${limits.adMaxDailyGbp} on Gumption.`,
+        reason: `Daily ad budgets are capped at £${limits.adMaxDailyGbp} on cofounderOS.`,
         needsFounder: false,
       };
     if (daily > founder.adThreshold && !byFounder)

@@ -103,12 +103,12 @@ export function CostButton({
       >
         {icon === null ? null : (icon ?? <Zap className="h-3.5 w-3.5" />)}
         <span>
-          {label} · ≈ {cost} CR
+          {label} · ≈ {cost} cr
         </span>
       </Button>
       <span className="block mt-1 text-[11px] text-muted-foreground">
         {q.affordable
-          ? `${q.after.toLocaleString("en-GB")} CR left after`
+          ? `${q.after.toLocaleString("en-GB")} cr left after`
           : "Not enough credits. Top up to continue."}
       </span>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -116,10 +116,10 @@ export function CostButton({
           <DialogHeader>
             <DialogTitle>{q.affordable ? label : "Top up to continue"}</DialogTitle>
             <DialogDescription>
-              ≈ {cost} CR · balance {balance.toLocaleString("en-GB")} CR ·{" "}
+              ≈ {cost} cr · balance {balance.toLocaleString("en-GB")} cr ·{" "}
               {q.affordable
-                ? `${q.after.toLocaleString("en-GB")} CR left after`
-                : `${cost - balance} CR more needed`}
+                ? `${q.after.toLocaleString("en-GB")} cr left after`
+                : `${cost - balance} cr more needed`}
               .{mode === "demo" ? " Demo work only." : ""}
             </DialogDescription>
           </DialogHeader>
@@ -130,7 +130,7 @@ export function CostButton({
                 void onConfirm();
               }}
             >
-              Confirm · ≈ {cost} CR
+              Confirm · ≈ {cost} cr
             </Button>
           ) : (
             <Button asChild>

@@ -143,7 +143,7 @@ export function RoutinesPage({ embedded }: { embedded?: boolean }) {
                     />
                   )}
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    Monthly forecast: {balance - cost} CR left
+                    Monthly forecast: {balance - cost} cr left
                   </p>
                 </div>
               </div>

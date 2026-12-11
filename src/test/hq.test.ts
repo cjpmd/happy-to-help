@@ -29,8 +29,8 @@ describe("flight plan task tiles", () => {
     expect(tiles.map((t) => taskBadge(t).text)).toEqual([
       "You · done",
       "Sol · verified 6/6",
-      "Sol · building · ≈ 420 CR",
-      "Up next · ≈ 120 CR",
+      "Sol · building · ≈ 420 cr",
+      "Up next · ≈ 120 cr",
     ]);
     expect(taskBadge(tiles[3]!, true)).toEqual({ tone: "warning", text: "Hold · awaiting GO" });
   });

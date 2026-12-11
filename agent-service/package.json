@@ -1,5 +1,5 @@
 {
-  "name": "gumption-agent-service",
+  "name": "cofounderos-agent-service",
   "private": true,
   "type": "module",
   "description": "Long-running worker: claims agent_jobs, runs one company agent per job on the Claude Agent SDK, and writes runs, activity, approvals and credits with the service role.",

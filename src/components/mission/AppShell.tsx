@@ -45,9 +45,9 @@ const accountNav = [
   { to: "/billing", label: "Billing & credits" },
 ] as const;
 
-const groupLabel = "label-caps px-2.5 pb-1.5 text-[11px] tracking-[0.16em] text-muted-foreground";
-const itemBase = "flex min-h-8 items-center justify-between gap-2 rounded-tile px-2.5";
-const itemActive = "bg-soft text-ink shadow-tile";
+const groupLabel = "label-mono px-2.5 pb-1.5 text-[11px] text-muted-foreground";
+const itemBase = "flex min-h-9 items-center justify-between gap-2 rounded-tile px-2.5";
+const itemActive = "bg-track/45 text-ink font-semibold";
 
 function useActive() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -61,7 +61,7 @@ function MainNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
     db.approvals.filter((a) => a.company_id === companyId && a.status === "pending").length +
     db.captures.filter((c) => c.company_id === companyId && c.status === "review").length;
   return (
-    <div className="label-caps flex flex-col gap-0.5 text-[13px] font-semibold tracking-[0.1em]">
+    <div className="flex flex-col gap-0.5">
       {mainNav.map((i) => (
         <Link
           key={i.to}
@@ -70,13 +70,13 @@ function MainNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
           aria-current={active(i.to) ? "page" : undefined}
           className={cn(
             itemBase,
-            active(i.to) ? itemActive : "text-muted-foreground hover:text-ink",
+            active(i.to) ? itemActive : "text-ink/80 hover:bg-soft hover:text-ink",
           )}
         >
           {i.label}
           {"count" in i && pending > 0 && (
             <span
-              className="rounded-full bg-hold-bg px-[7px] py-px text-hold tabular"
+              className="rounded-pill bg-hold-bg px-2 text-[12px] font-semibold text-hold tabular"
               aria-label={`${pending} waiting`}
             >
               {pending}
@@ -102,7 +102,10 @@ function Departments({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
           to={i.to}
           onClick={onNavigate}
           aria-current={active(i.to) ? "page" : undefined}
-          className={cn(itemBase, active(i.to) ? `${itemActive} font-medium` : "hover:bg-soft")}
+          className={cn(
+            itemBase,
+            active(i.to) ? itemActive : "text-ink/80 hover:bg-soft hover:text-ink",
+          )}
         >
           {i.label}
         </Link>
@@ -123,7 +126,10 @@ function CohortNav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
         to="/cohort"
         onClick={onNavigate}
         aria-current={active("/cohort") ? "page" : undefined}
-        className={cn(itemBase, active("/cohort") ? `${itemActive} font-medium` : "hover:bg-soft")}
+        className={cn(
+          itemBase,
+          active("/cohort") ? itemActive : "text-ink/80 hover:bg-soft hover:text-ink",
+        )}
       >
         All missions
       </Link>
@@ -150,17 +156,15 @@ function MissionSwitcher() {
   const current = useCompany();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-h-11 w-full items-center justify-between gap-2 rounded-[8px] border bg-surface px-2.5 py-2 text-left shadow-tile">
+      <DropdownMenuTrigger className="flex min-h-11 w-full items-center justify-between gap-2 rounded-tile border bg-surface px-3 py-2 text-left hover:border-track">
         <span className="min-w-0">
-          <span className="label-caps block text-[11px] tracking-[0.14em] text-muted-foreground">
-            Mission
-          </span>
+          <span className="block text-[12px] text-muted-foreground">Mission</span>
           <span className="block truncate font-semibold">{current.name}</span>
         </span>
         <ChevronsUpDown className="size-4 shrink-0" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
-        <DropdownMenuLabel className="label-caps text-[11px] text-muted-foreground">
+        <DropdownMenuLabel className="label-caps text-[12.5px] text-muted-foreground">
           Your missions
         </DropdownMenuLabel>
         {mine.map((c) => (
@@ -188,23 +192,20 @@ function FuelBox({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const level = Math.max(0, Math.min(100, (balance / tank) * 100));
   const low = isLowBalance(balance, company.plan);
   return (
-    <div className="flex flex-col gap-2 rounded-[8px] border bg-surface p-3.5 shadow-card">
+    <div className="flex flex-col gap-2 px-2.5 py-1">
       <div className="flex items-baseline justify-between">
-        <span className="label-caps text-[11px] tracking-[0.14em] text-muted-foreground">Fuel</span>
-        <span className="display-num text-[20px]">
-          {num(balance)} <span className="text-[12px] text-muted-foreground">CR</span>
+        <span className="text-[13px] text-muted-foreground">Fuel</span>
+        <span className="display-num text-[22px]">
+          {num(balance)} <span className="font-sans text-[12px] text-muted-foreground">cr</span>
         </span>
       </div>
-      <div className="h-1 rounded-sm bg-track" aria-hidden="true">
-        <div
-          className={cn("h-1 rounded-sm", low ? "bg-hold" : "bg-ink")}
-          style={{ width: `${level}%` }}
-        />
+      <div className="h-[3px] bg-track/60" aria-hidden="true">
+        <div className={cn("h-[3px]", low ? "bg-hold" : "bg-go")} style={{ width: `${level}%` }} />
       </div>
       <Link
         to="/billing"
         onClick={onNavigate}
-        className="label-caps self-start text-[12px] hover:opacity-80"
+        className="self-start text-[13px] font-medium text-go hover:underline"
       >
         Top up
       </Link>
@@ -226,7 +227,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
         className="flex min-h-11 w-full items-center gap-2.5 rounded-tile px-2 text-left hover:bg-soft"
         aria-label="Account"
       >
-        <span className="label-caps flex size-8 shrink-0 items-center justify-center rounded-full border bg-surface text-[11px] tracking-[0.06em] shadow-tile">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-go-bg text-[12px] font-semibold text-go">
           {initials}
         </span>
         <span className="min-w-0 flex-1 leading-tight">
@@ -281,7 +282,7 @@ function AccountMenu({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
 function SidebarContent({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { user } = useStore();
   return (
-    <div className="flex min-h-full flex-col gap-3.5 px-3 py-4">
+    <div className="flex min-h-full flex-col gap-5 px-3.5 py-6">
       <Link to="/hq" onClick={onNavigate} aria-label="Home" className="self-start">
         <BrandLogo />
       </Link>
@@ -307,7 +308,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-bg">
       <nav
         aria-label="Main"
-        className="sticky top-0 hidden h-screen w-[236px] shrink-0 overflow-y-auto border-r bg-side tab:block"
+        className="sticky top-0 hidden h-screen w-[236px] shrink-0 overflow-y-auto bg-side tab:block"
       >
         <SidebarContent />
       </nav>
@@ -334,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <span className="ml-auto truncate text-sm font-semibold">{company.name}</span>
         </header>
-        <main className="flex min-w-0 flex-1 flex-col gap-3.5 px-4 pb-5 pt-[18px] tab:px-6">
+        <main className="flex min-w-0 flex-1 flex-col gap-5 bg-surface px-4 pb-10 pt-6 tab:border-l tab:px-8 desk:px-10">
           {low && (
             <div className="rounded-tile bg-hold-bg px-3 py-2 text-sm text-hold">
               You're below 20% of your monthly credits ({num(balance)} left).{" "}

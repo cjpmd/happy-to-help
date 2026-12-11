@@ -4,7 +4,7 @@ Oct 31, 2026 · @Chris
 
 ## The thesis
 
-Gumption (working name) gives one founder the output of a 20-person company: the founder sets direction and approves, and a team of agents does the work. Monday.com sells agents that help an existing team move faster. We sell the team itself, to people who don't have one yet.
+cofounderOS gives one founder the output of a 20-person company: the founder sets direction and approves, and a team of agents does the work. Monday.com sells agents that help an existing team move faster. We sell the team itself, to people who don't have one yet.
 
 The north star is the one-person unicorn: a company where headcount stops being the limit on growth. Every agent in this catalogue should be judged on one question: does it remove a hire the founder would otherwise need to make?
 

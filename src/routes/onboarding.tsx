@@ -256,7 +256,7 @@ function Onboarding() {
           />
           {voice && (
             <div className="rounded-tile bg-soft p-3 text-sm shadow-tile" aria-live="polite">
-              <p className="label-caps text-[11px] text-muted-foreground">Sol's first read</p>
+              <p className="label-caps text-[12.5px] text-muted-foreground">Sol's first read</p>
               <p className="mt-1 whitespace-pre-line">{voice.summary}</p>
               <p className="mt-2 text-xs text-muted-foreground">
                 Sol will turn this into a voice profile for you to approve before replying to

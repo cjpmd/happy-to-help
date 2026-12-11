@@ -4,7 +4,7 @@ The source of truth for what the platform should do. Parts F–P (v2 scope, merg
 
 ## Product definition
 
-Gumption is a platform where businesses at any stage run their company with an AI cofounder, Sol (powered by Claude). Sol builds products, runs marketing and campaigns, captures and nurtures leads, listens to customers, replies in the company's own voice, and automates routine operations. The founder approves anything that matters.
+cofounderOS is a platform where businesses at any stage run their company with an AI cofounder, Sol (powered by Claude). Sol builds products, runs marketing and campaigns, captures and nurtures leads, listens to customers, replies in the company's own voice, and automates routine operations. The founder approves anything that matters.
 
 Two kinds of customer, one platform:
 
@@ -158,7 +158,7 @@ Replies sent by Sol carry a configurable disclosure (default on), e.g. "Drafted 
 
 ## H. Link layer and lead capture
 
-The link layer is how Gumption measures effectiveness from its own data, independent of ad-platform APIs.
+The link layer is how cofounderOS measures effectiveness from its own data, independent of ad-platform APIs.
 
 - **Hub page** per company (link-in-bio style): logo, short bio, links, lead form, socials. Hosted at `{company}.{our-domain}` or custom domain.
 - **Tracked links:** short links with UTM parameters, one per campaign/post/asset. Each has a destination, campaign_id, channel, and created_by (Sol or founder).

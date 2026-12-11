@@ -37,7 +37,7 @@ export function taskBadge(
       : { tone: "success", text: "You · done" };
   }
   if (awaitingGo) return { tone: "warning", text: "Hold · awaiting GO" };
-  const cost = task.estimated_credits ? ` · ≈ ${task.estimated_credits} CR` : "";
+  const cost = task.estimated_credits ? ` · ≈ ${task.estimated_credits} cr` : "";
   return task.status === "doing"
     ? { tone: "info", text: `Sol · building${cost}` }
     : { tone: "neutral", text: `Up next${cost}` };

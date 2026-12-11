@@ -27,7 +27,7 @@ function AppLayout() {
         role="status"
         aria-live="polite"
       >
-        <p className="label-caps text-[12px] text-muted-foreground">Loading mission…</p>
+        <p className="label-caps text-[13px] text-muted-foreground">Loading mission…</p>
       </div>
     );
   return (

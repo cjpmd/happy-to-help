@@ -74,10 +74,10 @@ const layerStyle = (
 });
 
 const markerFill = (m: PlacedMilestone) =>
-  m.past ? "var(--ink)" : m.kind === "gate" ? "var(--hold-bg)" : "var(--marker-hollow)";
+  m.past ? "var(--go)" : m.kind === "gate" ? "var(--hold-bg)" : "var(--marker-hollow)";
 const markerStroke = (m: PlacedMilestone) =>
   m.past
-    ? "var(--ink)"
+    ? "var(--go)"
     : m.kind === "gate"
       ? "var(--hold)"
       : m.isNext
@@ -159,7 +159,7 @@ export function FlightPlanArc({
     onSelectMilestone(id);
   };
 
-  const pager = "min-h-[30px] px-3 text-[11px] tracking-[0.14em] pointer-coarse:min-h-11";
+  const pager = "min-h-[30px] px-3 text-[11px] pointer-coarse:min-h-11";
   const skySvg = (
     paths3: [string, string, string],
     offset: { x: number; y: number },
@@ -229,7 +229,7 @@ export function FlightPlanArc({
         onPointerCancel={() => (drag.current = null)}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setPointer({ x: 0, y: 0 })}
-        className="relative w-full cursor-grab touch-pan-y select-none overflow-hidden rounded-[8px] active:cursor-grabbing"
+        className="relative w-full cursor-grab touch-pan-y select-none overflow-hidden rounded-tile active:cursor-grabbing"
         style={{
           aspectRatio: `${view.w.toFixed(1)} / ${view.h.toFixed(1)}`,
           maskImage: EDGE_MASK,
@@ -287,7 +287,7 @@ export function FlightPlanArc({
             <path
               d={paths.flown}
               fill="none"
-              stroke="var(--ink)"
+              stroke="var(--go)"
               strokeWidth={3}
               strokeLinecap="round"
             />
@@ -355,7 +355,7 @@ export function FlightPlanArc({
                   {m.sub && (
                     <span
                       className={cn(
-                        "label-caps text-[11px] tracking-[0.1em]",
+                        "label-caps text-[12.5px]",
                         m.subTone === "hold" ? "text-hold" : "text-muted-foreground",
                       )}
                     >
@@ -374,8 +374,8 @@ export function FlightPlanArc({
           style={{ top: readoutTop }}
           aria-live="polite"
         >
-          <div className="display-num whitespace-nowrap text-[34px] uppercase">{readout.main}</div>
-          <div className="label-caps whitespace-nowrap text-[11px] tracking-[0.14em] text-muted-foreground">
+          <div className="display-num whitespace-nowrap text-[36px]">{readout.main}</div>
+          <div className="label-caps whitespace-nowrap text-[11px] text-muted-foreground">
             {readout.sub}
           </div>
         </div>

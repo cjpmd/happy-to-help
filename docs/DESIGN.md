@@ -1,44 +1,37 @@
-# Design brief: "Mission HQ" (Option D)
+# Design brief: "Mission HQ", co-fndr style (Dec 2026)
 
-The approved visual direction is a hybrid: a calm, readable dashboard (cards, sidebar, Inter body text) with a mission-control personality (Barlow uppercase labels, mission language, the flight plan arc). The reference implementation is `docs/design/hq-reference.dc.html`. Read its markup for exact spacing, and its `<script>` block for the arc maths. It's a design prototype, not production code: rebuild it properly in React, Tailwind and shadcn.
+The visual direction keeps the Mission HQ structure and language (mission terms, the flight plan arc, the HQ cards) and dresses it in co-fndr's "Grove" look: warm paper, hairline rules, near-square corners, flat colour, a serif for headings and big numbers. The aim is calm, elegant and easy to scan, with the key information first. The approved mockup is the "cofounderOS Home redesign" design canvas (Dec 2026). The earlier reference `docs/design/hq-reference.dc.html` is kept for the arc maths only.
 
 Light theme is the default. Dark theme is an optional user setting.
 
 ## 1. Tokens
 
-Implement as CSS variables on `:root` and `.dark`, mapped into the Tailwind theme and shadcn's variables. No hard-coded colours in components.
+CSS variables on `:root` and `.dark` in `src/styles.css`, mapped into the Tailwind theme and shadcn's variables. No hard-coded colours in components.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | #F5F4F0 | #000000 | Page background |
-| `--side` | #FBFAF7 | #08080A | Sidebar |
-| `--surface` | #FFFFFF | #0F0F12 | Cards |
-| `--soft` | #F4F3EF | #18181C | Tiles inside cards |
-| `--ink` | #16181D | #F0F0FA | Text, primary buttons, arc |
-| `--muted` | #5A5E66 | #A0A0A8 | Secondary text |
-| `--line` | #E4E2DC | #2A2A2E | Borders, dividers |
-| `--track` | #DDDAD2 | #3A3A3F | Unfilled bars, future arc |
-| `--go` / `--go-bg` | #1E7A4C / #E8F4EC | #5BD08F / #0E2318 | Done, verified, refunded |
-| `--hold` / `--hold-bg` | #9A4708 / #FDF1E4 | #FFB020 / #2A1F08 | Needs you, upcoming gates, deadlines |
-| `--hero-bg` | linear-gradient(180deg,#FFFFFF,#FAF9F6) | linear-gradient(180deg,#17171B,#0F0F12) | Flight plan card |
+| `--bg` / `--side` | #FBF8F3 | #000000 / #08080A | Paper: page and sidebar |
+| `--surface` | #FFFEFB | #0F0F12 | The main sheet and cards |
+| `--soft` | #F6F2EA | #18181C | Tiles and blocks inside cards |
+| `--ink` | #1F1E1B | #F0F0FA | Text |
+| `--muted-ink` | #6A675F | #A0A0A8 | Secondary text |
+| `--line` | #E8E3D9 | #2A2A2E | Hairlines, card borders |
+| `--track` | #DDD7CB | #3A3A3F | Unfilled bars, future arc, button outlines |
+| `--go` / `--go-bg` | #00664B / #E3EFE8 | #4FBF8F / #0D241B | Action colour (primary buttons, GO, Send), done, verified |
+| `--hold` / `--hold-bg` | #8A4B08 / #FAEBCB | #FFB020 / #2A1F08 | Needs you, holds, the next urgent date |
 
-Colour only carries meaning: green = done or verified, amber = needs the founder. Everything else is monochrome. Primary buttons use `--ink` with `--surface` text.
+co-fndr green is the one action colour: primary buttons, GO, Send, the flown part of the arc and progress bars. Amber means the founder is needed. Everything else is ink on paper.
 
-**Depth: three levels**
-- `--shadow-sm` (tiles inside cards). Light: `inset 0 1px 0 rgba(255,255,255,.9), 0 1px 3px rgba(22,24,29,.09)`. Dark: `inset 0 1px 0 rgba(255,255,255,.06), 0 1px 3px rgba(0,0,0,.6)`.
-- `--shadow` (cards). Light: `0 1px 2px rgba(22,24,29,.06), 0 4px 8px rgba(22,24,29,.05), 0 16px 32px -12px rgba(22,24,29,.16)`. Dark: `inset 0 1px 0 rgba(255,255,255,.08), 0 2px 4px rgba(0,0,0,.7), 0 18px 36px -12px rgba(0,0,0,.95)`.
-- `--shadow-hero` (flight plan only). Light: `0 1px 2px rgba(22,24,29,.08), 0 8px 16px -4px rgba(22,24,29,.08), 0 30px 60px -18px rgba(22,24,29,.28)`. Dark: `inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(255,255,255,.04), 0 32px 64px -18px rgba(0,0,0,1)`.
+**Depth:** flat. Cards are a hairline border on the surface; tiles are flat blocks of `--soft`. Only things that float (menus, dialogs) get a shadow (`--float`).
 
-**Radius:** cards 10px, flight plan card 12px, tiles and buttons 6px, pills 4px.
+**Radius:** 2–3px everywhere (`rounded-tile`, `rounded-card`), round only for avatars and status dots.
 
 ## 2. Typography
-- **Inter** (400/500/600) for body text, inputs and content.
-- **Barlow** (500/600/700) for labels, navigation, buttons, badges and small headings: UPPERCASE, letter-spacing 0.12–0.16em, 11–13px.
-- **Barlow Semi Condensed** (600/700) for display text and big numbers: the phase title, countdowns and telemetry figures. Use `font-variant-numeric: tabular-nums`.
-- Self-host via `@fontsource` packages rather than Google Fonts links.
-- Uppercase tracking only on short labels (a few words). Never on sentences or body copy.
-
-Sizes (compact, approved): phase title 40px, header numbers 30px, arc readout 34px, telemetry 26px, card titles 13px Barlow, body 14px.
+- **Archivo** (variable) for body text, labels, buttons, navigation and inputs. Body 14.5px, line-height 1.55.
+- **Newsreader** (variable, optical sizes) for headings and big numbers: page titles (`PageHeader`, the phase title), card titles (`card-title`, 21px), the arc readout, telemetry figures, Fuel. Use `display-num` for numbers (tabular lining figures).
+- **IBM Plex Mono** for times, dates and the odd section marker (`label-mono`: uppercase, 0.06em).
+- All self-hosted via `@fontsource` packages.
+- Sentence case everywhere. `label-caps` is now a quiet sentence-case label (Archivo 500); the name is kept so existing labels pick up the style. "GO / NO-GO" and "GO" stay in capitals.
 
 ## 3. Language (glossary)
 Mission terms are for labels and headings only. Body copy, tooltips and help text stay plain English, so the theme never gets in the way of understanding.
@@ -61,19 +54,15 @@ Mission terms are for labels and headings only. Body copy, tooltips and help tex
 Elsewhere (billing, ledger, settings), keep "credits": money screens should be literal.
 
 ## 4. Layout: HQ page
-Target: the whole HQ fits a 1440×900 screen without scrolling.
+HQ may scroll down; it must never scroll sideways (`npm run check:fit`).
 
-- **Sidebar** (236px):
-  - GUMPTION wordmark (Barlow Semi Condensed, letter-spacing 0.3em)
-  - mission switcher
-  - main navigation: HOME, FLIGHT PLAN, GO / NO-GO with an amber count, TELEMETRY, LOG
-  - DEPARTMENTS: Build, Grow, Run, Stay legal, Raise
-  - Fuel box at the bottom: balance, a bar, and TOP UP
-- **Main** (padding 18px 24px 20px, gap 14px):
-  1. **Mission header.** On the left: the eyebrow "GOOD MORNING, AISHA · MISSION STUDYBUDDY", the phase title, and a Sol status line with a green dot. On the right: the next-gate countdown, the key gate metric (e.g. waitlist 64 / 150), and an AUTO MODE button showing its credit estimate.
-  2. **Ask Sol bar.**
-  3. **Flight plan card** (hero depth): a title row with the pager (Earlier / Now / Later), then the arc, then four task tiles for the current phase. Each tile has a badge: SOL · VERIFIED, YOU · DONE, SOL · BUILDING · ≈ N CR, HOLD · AWAITING GO.
-  4. **Three-column card grid:** GO / NO-GO, TELEMETRY, VEHICLE, CHANNELS, OVERNIGHT BURN, NEXT WINDOWS.
+- **Sidebar** (236px, on the paper): cofounderOS wordmark, mission switcher, main navigation (Home, Flight plan, GO / NO-GO with an amber count, Crew, Telemetry, Log, Meetings), DEPARTMENTS (Build, Grow, Customers, Run, Stay legal, Raise, co-fndr), then Fuel (balance in Newsreader, a thin green bar, Top up) and the account menu.
+- **Main** sits on a lighter sheet (`--surface`) with a hairline on its left:
+  1. **Mission header.** Greeting, the phase title in Newsreader, "Mission StudyBuddy · Regulated, education", and Auto mode plus Customise on the right.
+  2. **Key information strip** between two hairlines: Waiting for your GO (amber count, Review now), the next-gate countdown, the key gate metric with a progress bar, and what Sol is doing right now.
+  3. **Ask Sol bar.**
+  4. **Flight plan card:** serif title, pager (Earlier / Now / Later), the arc (flown part in green), and the current phase's task tiles. Behaviour is unchanged.
+  5. **Three-column card grid** (customisable): GO / NO-GO, Telemetry, Vehicle, Channels, Overnight burn, Next windows.
 - Below 1100px wide: two columns. Below 700px: one column, with the sidebar collapsing to a top bar.
 
 ## 5. Flight plan arc component (`FlightPlanArc`)
@@ -119,15 +108,15 @@ Each layer moves by a different amount when panning (pan × 2, 4.5, 1.5 and 1 re
 **Data:** milestones come from the roadmap (`stage_gates` plus key tasks or outcomes). The day is the target date, or the completed date if done, measured from the company's start. Add a column or view for this if needed.
 
 ## 6. Components
-- **Cards:** `--surface`, 1px `--line` border, 10px radius, `--shadow`, padding 12px 14px. Title in Barlow 13px uppercase, with an optional right-aligned meta label in `--muted`.
-- **Tiles inside cards:** `--soft` background, 6px radius, `--shadow-sm`.
-- **Badges:** Barlow 11px uppercase on `--go-bg`/`--go` or `--hold-bg`/`--hold`, or outlined in `--ink` for "in progress".
+- **Cards** (`HQCard`, `Panel`): `--surface`, 1px `--line` border, 3px radius, no shadow, padding 16px 20px. Title in Newsreader (`card-title`), with an optional right-aligned meta label in `--muted-ink`, sentence case.
+- **Tiles inside cards:** flat `--soft` block, 2px radius, no shadow.
+- **Badges** (`Pill`): Archivo 12px medium, sentence case, on `--go-bg`/`--go` or `--hold-bg`/`--hold`, or outlined in `--track` for "in progress".
 - **Buttons:**
-  - Primary: `--ink` fill with `--surface` text.
-  - Secondary: `--surface` with a `--line` border.
-  - Labels: Barlow uppercase. Minimum height 34px on desktop, 44px on touch screens.
-- **Numbers:** Barlow Semi Condensed, tabular figures. Changes shown as "+18%" in `--go`.
-- **Logs** (Overnight burn): a three-column grid of time (muted, tabular), description, and credits (muted, tabular). Refunds are shown in `--go`.
+  - Primary: `--go` fill with white text (dark text in the dark theme).
+  - Secondary: `--surface` with a `--track` border.
+  - Labels: Archivo 14px medium, sentence case. Minimum height 36px on desktop, 44px on touch screens.
+- **Numbers:** Newsreader, tabular lining figures. Changes shown as "+18%" in `--go`.
+- **Logs** (Overnight burn): time (muted, tabular), description, and credits (muted). Refunds in `--go`.
 
 ## 7. Scope of the restyle
 Apply this system to every screen, not just HQ. Use the same tokens, type, depth and glossary on: Approvals, Activity & runs, the five department pages, Evidence, Billing & credits, the Mentor cohort view, onboarding and settings. Add a light/dark preference in settings, defaulting to light.

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Checks that HQ fits the screen without scrolling (docs/DESIGN.md section 4),
-// at 1440×900 and 1440×800 browser content areas, in light and dark themes.
+// Checks that HQ never scrolls sideways and logs no page errors (docs/DESIGN.md
+// section 4), at 1440×900 and 1440×800 browser content areas, in light and dark
+// themes. Since the 2026-12 redesign HQ may scroll down; it must not scroll across.
 //
 //   npm run check:fit
 //
 // Starts the Vite dev server on a spare port (or uses BASE_URL if set), loads
-// /hq in headless Chromium and fails if the page scrolls in either direction
+// /hq in headless Chromium and fails if the page scrolls sideways
 // or logs a page error. Needs Chromium for playwright-core: run
 // `npx playwright-core install chromium` once, or set CHROMIUM_PATH.
 import { spawn } from "node:child_process";
@@ -75,7 +76,7 @@ try {
         height: document.documentElement.scrollHeight,
         width: document.documentElement.scrollWidth,
       }));
-      const ok = m.height <= size.height && m.width <= size.width && errors.length === 0;
+      const ok = m.width <= size.width && errors.length === 0;
       failed ||= !ok;
       console.log(
         `${ok ? "PASS" : "FAIL"}  ${size.width}×${size.height} ${theme.padEnd(5)}  page ${m.width}×${m.height}` +
